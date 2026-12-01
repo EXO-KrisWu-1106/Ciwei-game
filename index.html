@@ -13,25 +13,26 @@ window.CONFIG = {
 
   /* ① 完整 15 格路线：路线图坐标，x 向东 / z 向北，单位米
      型 = 跳墩形状，同时也是 ⑦ 颜色表的键名；数组顺序就是跳跃顺序，格号从 1 起 */
+  // 先过城堡正门，再沿侧墙和后花园走三段直路。
   路线: [
-    { 型: '坐垫',   x: -1.5, z:  2.5 },  // 1  起点
-    { 型: '速写本', x:  0.4, z:  2.5 },  // 2
-    { 型: '花砖',   x:  2.3, z:  2.9 },  // 3
-    { 型: '木片',   x:  4.0, z:  3.7 },  // 4
-    { 型: '花砖',   x:  5.5, z:  4.8 },  // 5  路灯亮
-    { 型: '木片',   x:  6.8, z:  6.2 },  // 6
-    { 型: '花砖',   x:  7.8, z:  7.8 },  // 7
-    { 型: '花砖',   x:  8.3, z:  9.6 },  // 8
-    { 型: '木片',   x:  8.5, z: 11.5 },  // 9
-    { 型: '花砖',   x:  8.3, z: 13.4 },  // 10
-    { 型: '花砖',   x:  7.8, z: 15.2 },  // 11
-    { 型: '木片',   x:  6.8, z: 16.9 },  // 12
-    { 型: '花砖',   x:  5.5, z: 18.3 },  // 13
-    { 型: '花砖',   x:  4.0, z: 19.4 },  // 14
-    { 型: '花砖',   x:  2.3, z: 20.2 },  // 15 终点
+    { 型: '坐垫', x: -1.5, z: 2.5 }, // 1
+    { 型: '速写本', x: 0.4, z: 2.5 }, // 2
+    { 型: '花砖', x: 2.3, z: 2.5 }, // 3
+    { 型: '木片', x: 4.2, z: 2.5 }, // 4
+    { 型: '花砖', x: 6.1, z: 2.5 }, // 5
+    { 型: '木片', x: 8, z: 2.5 }, // 6
+    { 型: '花砖', x: 8, z: 4.4 }, // 7
+    { 型: '花砖', x: 8, z: 6.3 }, // 8
+    { 型: '木片', x: 8, z: 8.2 }, // 9
+    { 型: '花砖', x: 8, z: 10.1 }, // 10
+    { 型: '花砖', x: 8, z: 12 }, // 11
+    { 型: '木片', x: 6.1, z: 12 }, // 12
+    { 型: '花砖', x: 4.2, z: 12 }, // 13
+    { 型: '花砖', x: 2.3, z: 12 }, // 14
+    { 型: '花砖', x: 0.4, z: 12 }, // 15
   ],
   亮灯格: 5,   // 落在第几格时路灯亮（路线图标注灯在第 5 格旁）
-  路灯坐标: { x: 6.35, z: 4.15 },
+  路灯坐标: { x: 6.1, z: 3.8 },
 
   /* ② 尺寸（米） */
   地面宽: 24,
@@ -46,7 +47,7 @@ window.CONFIG = {
   灯杆半径: 0.03,
   灯球半径: 0.12,
   角色身高: 0.6,
-  角色偏头角: -0.3,        // 刺猬相对前进方向偏头的弧度：0 = 脸朝前(只见刺球)，负值让脸转向镜头；模型装反了填 Math.PI
+  角色偏头角: 0.82,        // 在前进方向和左侧镜头之间偏头，露出脸和眼睛
   角色转身平滑: 0.16,       // 起跳转身的插值速度：越小转得越慢，折返段不会瞬间掉头
   角色半径: 0.12,
   眼睛半径: 0.035,
@@ -105,15 +106,12 @@ window.CONFIG = {
   预览光点分段: 20,
   预览光点抬升: 0.03,
 
-  /* ⑤ 相机：3/4 侧后方机位，站到侧面才看得到刺猬的脸，而不是一团刺 */
-  相机高度: 1.7,            // 机位高度：压低到接近平视，脸才露得出来；调高就变成俯视看刺球
-  相机距离: 3.6,            // 机位到角色的水平距离：拉近脸更大，拉远能多看几格路
-  相机注视高度: 0.34,       // 视线落在角色身上的高度
-  相机侧角: 1.4,            // 机位绕角色偏到侧面的弧度：0 = 正后方只见背影，1.4 ≈ 横版；别超过 1.57，否则跑到角色前方就看不到下一格了
-  相机跟随系数: 0.08,       // 相机锚点追角色的速度；跳跃时锚点冻结，角色才看得见飞出去
-  相机朝向平滑: 0.08,       // 机位方向追下一格的速度；不平滑则每跳机位瞬移约 1 米，镜头会「跳」
-  注视跟随系数: 0.12,
-  视野角: 50,
+  /* ⑤ 相机：低位左侧分段取景，段内机位静止 */
+  相机偏移: [0, 1.58, -4.65],
+  相机注视偏移: [0, 0.46, 0.15],
+  相机切换秒: 0.55,
+  横向取景宽度: 8.35,
+  开场视野角: 50,
   近裁剪: 0.1,
   远裁剪: 100,
   最大像素比: 2,
@@ -296,6 +294,63 @@ window.CONFIG = {
     border: var(--stroke-w) solid var(--needle-color); border-radius: var(--power-radius);
     cursor: pointer;
   }
+  body.intro #hudBox, body.intro #hint, body.intro #powerWrap {
+    visibility: hidden;
+  }
+  #introControls {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    color: #fff1da;
+  }
+  body.intro #introControls { display: block; }
+  #introControls button {
+    pointer-events: auto;
+    border: 1px solid #fbddae80;
+    border-radius: 2rem;
+    padding: 0.6rem 1.25rem;
+    background: #251c2bed;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+  }
+  #introSkip { position: absolute; top: 1.5rem; right: 1.5rem; }
+  #introCaption, #introInvite {
+    position: absolute;
+    left: 50%;
+    bottom: 8%;
+    width: min(90%, 42rem);
+    transform: translateX(-50%);
+    text-align: center;
+    text-shadow: 0 2px 8px #140e19;
+  }
+  #fullscreenButton {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 6;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid #fbddae80;
+    border-radius: 2rem;
+    background: #251c2bed;
+    color: #fff1da;
+    font: inherit;
+    cursor: pointer;
+  }
+  #fullscreenStatus {
+    position: fixed;
+    top: 3.45rem;
+    left: 1rem;
+    z-index: 6;
+    margin: 0;
+    padding: 0.5rem 0.7rem;
+    border-radius: 0.5rem;
+    background: #251c2bed;
+    color: #fff1da;
+    pointer-events: none;
+  }
 </style>
 
 <script type="importmap">
@@ -308,6 +363,8 @@ window.CONFIG = {
 </script>
 </head>
 <body data-page-node-id="MCA95VNwyDxw8JHMt406JS">
+  <button id="fullscreenButton" type="button" aria-pressed="false">全屏</button>
+  <p id="fullscreenStatus" role="status" hidden></p>
   <div id="hudBox" data-page-node-id="E5wWV3wX4ggNM3qnNxWqLi">
     <div id="hud" data-page-node-id="WGxaFfkSqCzk9BcFf4Lpgk"></div>
     <div id="hudDetail" data-page-node-id="5CjIdAJlCRuQGwtRS1VfTX"></div>
@@ -326,9 +383,19 @@ window.CONFIG = {
     <button id="retryBtn" type="button" data-page-node-id="htE1om4HvpBO3ItnDeoBcC"></button>
   </div>
 
+  <div id="introControls">
+    <button id="introSkip" type="button">跳过开场</button>
+    <p id="introCaption"></p>
+    <div id="introInvite" hidden>
+      <p>你愿意陪小刺猬走出家门，一起点亮这座花园吗？</p>
+      <button id="introStart" type="button">陪她出发</button>
+    </div>
+  </div>
+
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const C = window.CONFIG;
 const N = C.数值;
@@ -368,6 +435,173 @@ const ground = new THREE.Mesh(
 ground.rotation.x = -Math.PI / N.二;
 ground.position.set(C.地面中心.x, C.地面高度, C.地面中心.z);
 scene.add(ground);
+
+// 城堡体块位于三段路线内侧，供玩家在转角时辨认自己绕到了哪一面。
+const castle = new THREE.Group();
+castle.position.set(1.7, C.地面高度, 5.65);
+scene.add(castle);
+const castleStone = new THREE.MeshStandardMaterial({ color: 0x81798e, roughness: 0.9 });
+const castleTrim = new THREE.MeshStandardMaterial({ color: 0xaaa0ad, roughness: 0.9 });
+const castleWindows = new THREE.MeshStandardMaterial({
+  color: 0xe2b27a, emissive: 0xdca46a, emissiveIntensity: 0.25, roughness: 0.9,
+});
+
+function addCastleBlock(size, position, material) {
+  const mesh = new THREE.Mesh(new RoundedBoxGeometry(...size, 2, 0.055), material);
+  mesh.position.set(...position);
+  castle.add(mesh);
+}
+
+addCastleBlock([4.3, 2.15, 2.3], [0, 1.075, 0], castleStone);
+addCastleBlock([4.4, 0.17, 2.4], [0, 2.18, 0], castleTrim);
+for (const x of [-1.82, 1.82]) {
+  addCastleBlock([0.95, 2.65, 1.0], [x, 1.325, 0], castleStone);
+  addCastleBlock([1.05, 0.18, 1.10], [x, 2.65, 0], castleTrim);
+  for (const z of [-0.38, 0.38]) {
+    addCastleBlock([0.31, 0.22, 0.25], [x, 2.82, z], castleTrim);
+  }
+}
+for (const x of [-1.25, 0, 1.25]) {
+  for (const z of [-1.17, 1.17]) {
+    addCastleBlock([0.28, 0.46, 0.11], [x, 1.42, z], castleWindows);
+  }
+}
+addCastleBlock([0.11, 0.46, 0.33], [2.31, 1.42, 0], castleWindows);
+
+// 起点是朝花园敞开的室内布景，镜头所在的一侧留空。
+const entrance = new THREE.Group();
+entrance.position.set(C.路线[0].x, C.地面高度, C.路线[0].z);
+scene.add(entrance);
+
+function addRoomPiece(size, position, color, glow = 0) {
+  const piece = new THREE.Mesh(
+    new RoundedBoxGeometry(...size, 2, Math.min(0.06, ...size.map((value) => value / 3))),
+    new THREE.MeshStandardMaterial({
+      color, roughness: 0.86, emissive: glow ? color : 0, emissiveIntensity: glow,
+    })
+  );
+  piece.position.set(...position);
+  entrance.add(piece);
+  return piece;
+}
+
+const woodTones = [0x74636c, 0x7e6b71, 0x77656d, 0x827078];
+for (let board = 0; board < 10; board += 1) {
+  addRoomPiece([3.1, 0.07, 0.24], [-1.02, 0.028, -1.18 + board * 0.245], woodTones[board % woodTones.length]);
+}
+addRoomPiece([0.37, 0.09, 2.5], [0.64, 0.04, -0.08], 0x69484b);
+addRoomPiece([0.18, 2.65, 2.6], [-2.63, 1.32, -0.08], 0xc0afa7);
+addRoomPiece([2.56, 2.65, 0.18], [-1.22, 1.32, 1.31], 0xb6a5a3);
+addRoomPiece([2.56, 0.16, 0.12], [-1.22, 0.12, 1.18], 0x704f50);
+
+// 门框与侧墙分开，中央留出通往花园的完整门洞。
+addRoomPiece([0.24, 2.38, 0.22], [0.68, 1.24, 1.12], 0x754e48);
+addRoomPiece([0.26, 0.22, 2.44], [0.68, 2.43, -0.08], 0x754e48);
+addRoomPiece([0.4, 0.13, 2.58], [0.68, 2.57, -0.08], 0xaf7963);
+addRoomPiece([0.24, 2.38, 0.22], [0.68, 1.24, -1.28], 0x754e48);
+
+// 扇叶沿墙打开，门洞直接通向跳墩和花园。
+addRoomPiece([1.05, 2.25, 0.12], [0.04, 1.18, 1.12], 0x564457);
+addRoomPiece([0.74, 1.61, 0.045], [0.04, 1.28, 1.046], 0x69546a);
+addRoomPiece([0.075, 0.075, 0.075], [-0.33, 1.04, 1.00], 0xc49c61);
+addRoomPiece([0.17, 2.55, 0.17], [-2.15, 1.28, 1.05], 0x978585);
+
+// 暖光窗与窄窗台。
+addRoomPiece([1.13, 1.04, 0.15], [-1.17, 1.62, 1.07], 0x674847);
+addRoomPiece([0.88, 0.8, 0.06], [-1.17, 1.62, 0.98], 0xffc678, 0.62);
+addRoomPiece([0.075, 0.86, 0.075], [-1.17, 1.62, 0.93], 0x77514d);
+addRoomPiece([0.93, 0.07, 0.075], [-1.17, 1.62, 0.93], 0x77514d);
+addRoomPiece([1.23, 0.11, 0.3], [-1.17, 1.07, 0.98], 0x875e55);
+
+const windowLight = new THREE.PointLight(0xffbb78, 2.5, 3.4, 2);
+windowLight.position.set(-1.03, 1.37, 0.64);
+entrance.add(windowLight);
+
+// 室内摊开的画册，纸上的两幅画沿用同一条小路和花丛。
+const openBook = new THREE.Group();
+openBook.position.set(-0.76, 0.115, -0.42);
+entrance.add(openBook);
+const bookCover = new THREE.Mesh(
+  new RoundedBoxGeometry(1.02, 0.065, 0.70, 2, 0.025),
+  new THREE.MeshStandardMaterial({ color: 0x625270, roughness: 0.9 })
+);
+openBook.add(bookCover);
+
+function sketchPage(showLamp) {
+  const paper = document.createElement('canvas');
+  paper.width = 384;
+  paper.height = 512;
+  const ctx = paper.getContext('2d');
+  ctx.fillStyle = '#edd9af';
+  ctx.fillRect(0, 0, 384, 512);
+  ctx.fillStyle = '#a093ae';
+  ctx.fillRect(20, 22, 344, 464);
+  ctx.fillStyle = '#716185';
+  ctx.beginPath();
+  ctx.moveTo(20, 244);
+  ctx.bezierCurveTo(146, 127, 262, 202, 364, 181);
+  ctx.lineTo(364, 486);
+  ctx.lineTo(20, 486);
+  ctx.fill();
+  ctx.strokeStyle = '#c3a899';
+  ctx.lineWidth = 23;
+  ctx.beginPath();
+  ctx.moveTo(104, 473);
+  ctx.bezierCurveTo(302, 372, 81, 321, 212, 260);
+  ctx.stroke();
+  for (let index = 0; index < 33; index += 1) {
+    ctx.fillStyle = ['#ce8e9e', '#dfbd8d', '#9c9ec3'][index % 3];
+    ctx.beginPath();
+    ctx.ellipse(33 + index * 71 % 314, 329 + index * 37 % 142, 5, 3, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (showLamp) {
+    const halo = ctx.createRadialGradient(209, 236, 4, 209, 236, 72);
+    halo.addColorStop(0, '#ffd37d');
+    halo.addColorStop(1, '#ffd37d00');
+    ctx.fillStyle = halo;
+    ctx.fillRect(135, 162, 148, 148);
+    ctx.strokeStyle = '#4d4058';
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(212, 355);
+    ctx.lineTo(212, 253);
+    ctx.stroke();
+    ctx.fillStyle = '#fff0b0';
+    ctx.fillRect(197, 222, 29, 31);
+    ctx.strokeRect(197, 222, 29, 31);
+  } else {
+    ctx.fillStyle = '#5d4867';
+    ctx.fillRect(126, 163, 142, 117);
+    ctx.fillRect(105, 131, 57, 150);
+    ctx.fillRect(234, 117, 52, 164);
+    ctx.beginPath();
+    ctx.moveTo(97, 135);
+    ctx.lineTo(133, 79);
+    ctx.lineTo(171, 135);
+    ctx.moveTo(224, 121);
+    ctx.lineTo(260, 60);
+    ctx.lineTo(297, 121);
+    ctx.fill();
+    ctx.fillStyle = '#ffcf85';
+    for (const [x, y] of [[119, 159], [248, 148], [170, 190], [209, 190], [170, 232], [209, 232]]) {
+      ctx.fillRect(x, y, 15, 24);
+    }
+  }
+  const texture = new THREE.CanvasTexture(paper);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+for (const [offset, showLamp] of [[-0.242, true], [0.242, false]]) {
+  const page = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.47, 0.65),
+    new THREE.MeshBasicMaterial({ map: sketchPage(showLamp), side: THREE.DoubleSide })
+  );
+  page.rotation.x = -Math.PI / 2;
+  page.position.set(offset, 0.035, 0);
+  openBook.add(page);
+}
 
 // ============================================================
 // ② 十五格跳墩与路灯
@@ -458,35 +692,177 @@ hedgehogLoader.load('./assets/hedgehog.glb', ({ scene: hedgehog }) => {
 // ④ 相机
 // ============================================================
 const camera = new THREE.PerspectiveCamera(
-  C.视野角, window.innerWidth / window.innerHeight, C.近裁剪, C.远裁剪
+  C.开场视野角, window.innerWidth / window.innerHeight, C.近裁剪, C.远裁剪
 );
-const forwardDir = new THREE.Vector3(N.一, N.零, N.零);      // 本跳的目标方向，起跳瞬间切换
-const smoothForward = new THREE.Vector3(N.一, N.零, N.零);   // 机位实际方向：每帧平滑追 forwardDir
-const camSideDir = new THREE.Vector3();                      // 侧后机位方向：把 smoothForward 绕竖轴偏一个侧角
-const upAxis = new THREE.Vector3(N.零, N.一, N.零);          // 绕 Y 轴旋转用的竖直轴
 const cameraAnchor = new THREE.Vector3();
-const lookTarget = new THREE.Vector3();
-const followPoint = new THREE.Vector3();
-const desiredPos = new THREE.Vector3();
-const desiredLook = new THREE.Vector3();
+const cameraTarget = new THREE.Vector3();
+const cameraOffset = new THREE.Vector3(...C.相机偏移);
+const cameraLookOffset = new THREE.Vector3(...C.相机注视偏移);
+const cameraUp = new THREE.Vector3(0, 1, 0);
+// 每个机位至少构图三格，首尾重叠，保留蓄力时的可跳落点。
+const cameraFrames = [
+  { first: 0, last: 3, through: 1, offsetX: -1.12 },
+  { first: 2, last: 5, through: 4 },
+  { first: 5, last: 8, through: 6 },
+  { first: 7, last: 10, through: 9 },
+  { first: 10, last: 13, through: 11 },
+  { first: 12, last: 14, through: 14 },
+].map(({ first, last, through, offsetX = 0 }) => {
+  const from = platforms[first].pos;
+  const to = platforms[last].pos;
+  return {
+    through,
+    anchor: new THREE.Vector3((from.x + to.x) / 2 + offsetX, C.墩子高度, (from.z + to.z) / 2),
+    angle: Math.atan2(from.z - to.z, to.x - from.x),
+  };
+});
+const cameraStartAnchor = new THREE.Vector3();
+let cameraFrame = cameraFrames[0];
+let cameraAngle = cameraFrame.angle;
+let cameraStartAngle = cameraAngle;
+let cameraTransition = 1;
+let lastCameraUpdate = null;
 
-// 相机只跟随「锚点」；跳跃时冻结锚点，角色才会真的从画面里飞出去
-function updateCamera(lerpFactor, lookLerpFactor) {
-  if (!jumping) {
-    cameraAnchor.lerp(character.position, lerpFactor);
+function getGameplayFieldOfView() {
+  const depth = cameraOffset.distanceTo(cameraLookOffset);
+  return THREE.MathUtils.radToDeg(2 * Math.atan(C.横向取景宽度 / (2 * camera.aspect * depth)));
+}
+
+function setCameraFieldOfView(fov) {
+  if (camera.fov === fov) return;
+  camera.fov = fov;
+  camera.updateProjectionMatrix();
+}
+
+function updateCamera(now, immediate = false) {
+  setCameraFieldOfView(getGameplayFieldOfView());
+  const delta = lastCameraUpdate === null ? 0 : THREE.MathUtils.clamp((now - lastCameraUpdate) / 1000, 0, 0.05);
+  lastCameraUpdate = now;
+  if (immediate || !jumping) {
+    const nextFrame = cameraFrames.find(({ through }) => currentIndex <= through);
+    if (immediate) {
+      cameraFrame = nextFrame;
+      cameraAnchor.copy(cameraFrame.anchor);
+      cameraAngle = cameraFrame.angle;
+      cameraTransition = 1;
+    } else {
+      if (cameraFrame !== nextFrame) {
+        cameraStartAnchor.copy(cameraAnchor);
+        cameraStartAngle = cameraAngle;
+        cameraFrame = nextFrame;
+        cameraTransition = 0;
+      }
+      if (cameraTransition < 1) {
+        cameraTransition = Math.min(1, cameraTransition + delta / C.相机切换秒);
+        const blend = smoothstep(cameraTransition);
+        cameraAnchor.copy(cameraStartAnchor).lerp(cameraFrame.anchor, blend);
+        cameraAngle = angleLerp(cameraStartAngle, cameraFrame.angle, blend);
+      }
+    }
   }
-  smoothForward.lerp(forwardDir, C.相机朝向平滑).normalize();
-  camSideDir.copy(smoothForward).applyAxisAngle(upAxis, C.相机侧角);
-  followPoint.copy(cameraAnchor);
-  followPoint.y = C.墩子高度;
-  desiredPos.copy(followPoint).addScaledVector(camSideDir, -C.相机距离);
-  desiredPos.y += C.相机高度;
-  camera.position.copy(desiredPos);
 
-  desiredLook.copy(followPoint);
-  desiredLook.y += C.相机注视高度;
-  lookTarget.lerp(desiredLook, lookLerpFactor);
-  camera.lookAt(lookTarget);
+  camera.position.copy(cameraOffset).applyAxisAngle(cameraUp, cameraAngle).add(cameraAnchor);
+  cameraTarget.copy(cameraLookOffset).applyAxisAngle(cameraUp, cameraAngle).add(cameraAnchor);
+  camera.lookAt(cameraTarget);
+}
+
+// 开场最后一镜与起点的分段机位共用同一个构图。
+const introDuration = 40;
+const openingFrame = cameraFrames[0];
+const openingAnchor = openingFrame.anchor.clone().sub(entrance.position);
+const gameplayStartEye = cameraOffset.clone().applyAxisAngle(cameraUp, openingFrame.angle).add(openingAnchor).toArray();
+const gameplayStartTarget = cameraLookOffset.clone().applyAxisAngle(cameraUp, openingFrame.angle).add(openingAnchor).toArray();
+const introShots = [
+  {
+    start: 0, end: 13,
+    // 从窗灯缓缓下移，让画册先在室内环境里出现。
+    from: { eye: [-1.76, 1.55, -0.39], target: [-1.17, 1.62, 0.98] },
+    to: { eye: [-1.36, 1.43, -0.98], target: [-0.78, 0.26, -0.36] },
+    caption: '我以前最喜欢坐在门口，等花园里的灯一盏一盏亮起来。',
+  },
+  {
+    start: 13, end: 24,
+    // 切入双页特写，镜头从书的下缘俯拍。
+    from: { eye: [-0.76, 1.40, -0.81], target: [-0.76, 0.15, -0.42] },
+    to: { eye: [-0.73, 1.28, -0.76], target: [-0.75, 0.15, -0.42] },
+    caption: '有时是小路那盏先亮，有时是城堡二楼的窗。我还把它们画下来过。',
+  },
+  {
+    start: 24, end: 32,
+    // 切回刺猬的视线高度，软垫和门框留在同一画面。
+    from: { eye: [0.35, 0.88, -1.92], target: [0.08, 0.48, 0.04] },
+    to: { eye: [0.50, 1.02, -2.12], target: [0.24, 0.50, 0.12] },
+    caption: '今天我又坐了一会儿。天已经暗下来了，那盏小灯还没亮。',
+  },
+  {
+    start: 32, end: 38,
+    // 从室内看向门外，机位沿门洞中线轻推。
+    from: { eye: [-2.22, 1.64, -0.36], target: [1.36, 1.56, 0.06] },
+    to: { eye: [-2.02, 1.60, -0.29], target: [1.68, 1.56, 0.04] },
+    caption: '花园看起来有点远。',
+  },
+  {
+    start: 38, end: introDuration,
+    // 切到实际操作机位，让玩家看清第一跳的落点。
+    from: { eye: gameplayStartEye, target: gameplayStartTarget },
+    to: { eye: gameplayStartEye, target: gameplayStartTarget },
+    caption: '不过，跳到我的画册上……这一步，我想试试。',
+  },
+].map(({ from, to, ...shot }) => ({
+  ...shot,
+  fromEye: new THREE.Vector3(...from.eye).add(entrance.position),
+  toEye: new THREE.Vector3(...to.eye).add(entrance.position),
+  fromTarget: new THREE.Vector3(...from.target).add(entrance.position),
+  toTarget: new THREE.Vector3(...to.target).add(entrance.position),
+}));
+const introCaption = document.getElementById('introCaption');
+const introInvite = document.getElementById('introInvite');
+const introSkip = document.getElementById('introSkip');
+const introStart = document.getElementById('introStart');
+const introAim = new THREE.Vector3();
+let introActive = true;
+let introStartedAt;
+let introReady = false;
+try {
+  introActive = new URLSearchParams(location.search).get('intro') === '1'
+    || localStorage.getItem('ciwei-opening-seen-v1') !== '1';
+} catch {
+  // 浏览器禁用存储时仍可播放和开始游戏。
+}
+document.body.classList.toggle('intro', introActive);
+
+function showIntroInvite() {
+  introReady = true;
+  introSkip.hidden = true;
+  introCaption.hidden = true;
+  introInvite.hidden = false;
+  introStart.focus();
+}
+
+introSkip.addEventListener('click', showIntroInvite);
+introStart.addEventListener('click', () => {
+  introActive = false;
+  document.body.classList.remove('intro');
+  try {
+    localStorage.setItem('ciwei-opening-seen-v1', '1');
+  } catch {
+    // 存储不可用时仍交回操作。
+  }
+  updateCamera(performance.now(), true);
+});
+
+function updateIntroCamera(now) {
+  introStartedAt ??= now;
+  const elapsed = introReady ? introDuration : Math.min((now - introStartedAt) / 1000, introDuration);
+  const shot = introShots.find(({ end }) => elapsed < end) ?? introShots[introShots.length - 1];
+  setCameraFieldOfView(shot.end === introDuration ? getGameplayFieldOfView() : C.开场视野角);
+  const progress = smoothstep((elapsed - shot.start) / (shot.end - shot.start));
+  camera.position.copy(shot.fromEye).lerp(shot.toEye, progress);
+  introAim.copy(shot.fromTarget).lerp(shot.toTarget, progress);
+  camera.lookAt(introAim);
+
+  if (introCaption.textContent !== shot.caption) introCaption.textContent = shot.caption;
+  if (elapsed === introDuration && !introReady) showIntroInvite();
 }
 
 // 窗口缩放时同步相机宽高比与渲染尺寸
@@ -496,6 +872,32 @@ function handleResize() {
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
 window.addEventListener('resize', handleResize);
+
+const fullscreenButton = document.getElementById('fullscreenButton');
+const fullscreenStatus = document.getElementById('fullscreenStatus');
+
+function syncFullscreen() {
+  const active = Boolean(document.fullscreenElement);
+  fullscreenButton.textContent = active ? '退出全屏' : '全屏';
+  fullscreenButton.setAttribute('aria-pressed', String(active));
+  fullscreenStatus.hidden = true;
+  handleResize();
+}
+
+fullscreenButton.addEventListener('click', async () => {
+  fullscreenStatus.hidden = true;
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch {
+    fullscreenStatus.textContent = '当前预览不支持全屏，请在独立浏览器中打开游戏。';
+    fullscreenStatus.hidden = false;
+  }
+});
+document.addEventListener('fullscreenchange', syncFullscreen);
 
 // ============================================================
 // ⑤ 蓄力与跳跃
@@ -522,7 +924,14 @@ function getTargetPlatform() {
 
 // 取得隔一格的墩子（远跳 2 格的目标）；不存在时返回空
 function getFarPlatform() {
-  return platforms[currentIndex + N.二];
+  const near = getTargetPlatform();
+  const far = platforms[currentIndex + N.二];
+  if (!far) return undefined;
+  const here = platforms[currentIndex].pos;
+  // 只在同一条直道开放远跳，避免斜穿转角。
+  const aligned = (here.x === near.pos.x && near.pos.x === far.pos.x)
+    || (here.z === near.pos.z && near.pos.z === far.pos.z);
+  return aligned ? far : undefined;
 }
 
 // 求水平面内从 a 指向 b 的单位向量
@@ -596,7 +1005,7 @@ function aim(v) {
 
 // 按下左键：记录起始时刻并开始蓄力，首次操作后隐藏提示
 function startCharge() {
-  if (jumping || failed || !getTargetPlatform()) return;
+  if (introActive || jumping || failed || !getTargetPlatform()) return;
   charging = true;
   chargeValue = N.零;
   chargeStartTime = performance.now();
@@ -635,7 +1044,6 @@ function releaseAndJump() {
   jumpStartTime = performance.now();
   jumping = true;
   targetYaw = Math.atan2(plan.dir.x, plan.dir.z) + C.角色偏头角;
-  forwardDir.copy(plan.dir);
 }
 
 // 每帧推进跳跃轨迹，到时间后交给落点判定
@@ -813,6 +1221,11 @@ function checkLanding() {
   showResult(hit, outside, jumpZone);
   if (hit) {
     currentIndex = jumpTargetIndex;
+    const next = getTargetPlatform();
+    if (next) {
+      const direction = getFlatDirection(jumpTarget.pos, next.pos);
+      targetYaw = Math.atan2(direction.x, direction.z) + C.角色偏头角;
+    }
     startSnap(jumpTarget);
     triggerSink();
     if (currentIndex + N.一 === C.亮灯格) lightLamp();
@@ -910,17 +1323,15 @@ function resetLevel() {
   const start = platforms[N.零].pos;
   const next = platforms[N.一].pos;
   character.position.set(start.x, C.墩子高度, start.z);
-  forwardDir.copy(getFlatDirection(start, next));
-  smoothForward.copy(forwardDir);
-  targetYaw = Math.atan2(forwardDir.x, forwardDir.z) + C.角色偏头角;
+  const direction = getFlatDirection(start, next);
+  targetYaw = Math.atan2(direction.x, direction.z) + C.角色偏头角;
   character.rotation.y = targetYaw;
   sinkStartTime = performance.now();
-  cameraAnchor.copy(character.position);
   landingMark.visible = false;
   previewDot.visible = false;
   hideFail();
   clearResult();
-  updateCamera(N.一, N.一);
+  updateCamera(performance.now(), true);
 }
 
 // 鼠标输入与界面逻辑集中在这里；以后加触屏只需在本函数内追加监听
@@ -1014,7 +1425,7 @@ function setupMouseAndUI() {
   };
 
   window.addEventListener('mousedown', (event) => {
-    if (event.button !== N.零) return;
+    if (event.button !== N.零 || fullscreenButton.contains(event.target)) return;
     startCharge();
   });
   window.addEventListener('mouseup', (event) => {
@@ -1041,7 +1452,8 @@ function animate(now) {
   updateLamp(now);
   updateLandingMark(now);
   updateAimVisuals();
-  updateCamera(C.相机跟随系数, C.注视跟随系数);
+  if (introActive) updateIntroCamera(now);
+  else updateCamera(now);
   updateHUD();
   renderer.render(scene, camera);
 }

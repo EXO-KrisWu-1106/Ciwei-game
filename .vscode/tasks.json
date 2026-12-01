@@ -1,0 +1,14 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "预览刺猬点亮花园",
+      "type": "process",
+      "command": "python3",
+      "args": ["-m", "http.server", "8766", "--bind", "127.0.0.1", "--directory", "${workspaceFolder}"],
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated", "focus": true }
+    }
+  ]
+}

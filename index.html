@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="s5dwC5V8zHu7jcNkfMDBgK">
+<head data-page-node-id="i6yXN7h4ylAD9GWNqEksrR">
+<meta charset="UTF-8" data-page-node-id="zoHCRKNwvHnDwuyijHq3UD">
+<title>暮色花园 · 15 格路线</title>
+
+<script>
+/* ============================================================
+   CONFIG：所有可调参数都集中在这里，下面的逻辑只引用本对象
+   力量条机制参照「黄昏跳游记」：分段色块 + 指针，控制跳 1 格 / 2 格
+   ============================================================ */
+window.CONFIG = {
+
+  /* ① 完整 15 格路线：路线图坐标，x 向东 / z 向北，单位米
+     型 = 跳墩形状，同时也是 ⑦ 颜色表的键名；数组顺序就是跳跃顺序，格号从 1 起 */
+  路线: [
+    { 型: '坐垫',   x: -1.5, z:  2.5 },  // 1  起点
+    { 型: '速写本', x:  0.4, z:  2.5 },  // 2
+    { 型: '花砖',   x:  2.3, z:  2.9 },  // 3
+    { 型: '木片',   x:  4.0, z:  3.7 },  // 4
+    { 型: '花砖',   x:  5.5, z:  4.8 },  // 5  路灯亮
+    { 型: '木片',   x:  6.8, z:  6.2 },  // 6
+    { 型: '花砖',   x:  7.8, z:  7.8 },  // 7
+    { 型: '花砖',   x:  8.3, z:  9.6 },  // 8
+    { 型: '木片',   x:  8.5, z: 11.5 },  // 9
+    { 型: '花砖',   x:  8.3, z: 13.4 },  // 10
+    { 型: '花砖',   x:  7.8, z: 15.2 },  // 11
+    { 型: '木片',   x:  6.8, z: 16.9 },  // 12
+    { 型: '花砖',   x:  5.5, z: 18.3 },  // 13
+    { 型: '花砖',   x:  4.0, z: 19.4 },  // 14
+    { 型: '花砖',   x:  2.3, z: 20.2 },  // 15 终点
+  ],
+  亮灯格: 5,   // 落在第几格时路灯亮（路线图标注灯在第 5 格旁）
+  路灯坐标: { x: 6.35, z: 4.15 },
+
+  /* ② 尺寸（米） */
+  地面宽: 24,
+  地面深: 28,
+  地面中心: { x: 3.5, z: 11 },   // 把地面挪到路线中心，才罩得住 z=20.2 的终点
+  地面高度: 0,
+  墩子直径: 1.2,
+  墩子高度: 0.2,
+  速写本深度: 0.9,
+  木片深度: 0.9,
+  路灯高度: 1.5,
+  灯杆半径: 0.03,
+  灯球半径: 0.12,
+  角色身高: 0.6,
+  角色偏头角: -0.3,        // 刺猬相对前进方向偏头的弧度：0 = 脸朝前(只见刺球)，负值让脸转向镜头；模型装反了填 Math.PI
+  角色转身平滑: 0.16,       // 起跳转身的插值速度：越小转得越慢，折返段不会瞬间掉头
+  角色半径: 0.12,
+  眼睛半径: 0.035,
+  眼睛左右间距: 0.13,
+  眼睛高度: 0.42,
+  眼睛前伸: 0.13,
+
+  /* ③ 蓄力与跳跃 */
+  蓄力周期秒: 1.6,          // 指针 0 → 满 → 0 来回一次的时间
+  滞空秒: 0.55,             // 起跳到落地的时间
+  弧高: 1.2,                // 抛物线最高点
+  抛物线系数: 4,            // 4·t·(1-t) 在 t=0.5 时取峰值 1
+  跳短距离: 0.6,            // 指针落在最左灰区时跳这么远，会踩空
+  色块落点余量: 0.25,       // 彩色区内落点相对格心的最大偏差，保证稳稳入框
+  灰段漂移: 0.18,           // 灰区内落点随指针的小幅漂移，只影响视觉不改变结果
+  落地沉降深度: 0.07,
+  落地沉降秒: 0.14,
+  吸附时长秒: 0.18,         // 命中后从真实落点滑到格心的可见过渡
+  跳空下沉秒: 0.22,         // 跳空后角色从墩面沉到地面，让「掉下去」真的发生
+
+  /* ③-b 力量条分段：占整条的比例 0~1，色块之外一律踩空 */
+  分段: {
+    近格起点: 0.25,         // 绿区开始：近跳 1 格
+    近格终点: 0.55,         // 绿区结束
+    远格起点: 0.65,         // 紫区开始：远跳 2 格
+    远格终点: 1.0,          // 紫区结束（满格）
+  },
+
+  /* ④ 灯光与反馈 */
+  灯初始强度: 0,
+  灯目标强度: 3,
+  亮灯秒: 0.6,
+  灯球目标自发光: 1.8,
+  花砖目标自发光: 0.9,
+  灯光照射距离: 6,
+  灯光衰减: 2,
+  变暗秒: 0.4,
+  遮罩透明度: 0.72,
+  提示淡出秒: 0.35,
+
+  /* ④-b 判定区：贴着目标墩边缘的方形框，框外一律失败 */
+  判定区内缩: 0.12,         // 判定框相对墩面每边向内收的距离
+  判定框线宽: 0.05,
+  判定框厚度: 0.012,
+  判定框抬升: 0.012,
+  判定框不透明度: 0.9,
+  落点标记半径: 0.08,
+  落点标记高度: 0.015,
+  落点标记分段: 24,
+  落点标记抬升: 0.02,
+  落点标记留痕秒: 1.2,
+
+  /* ④-c 蓄力时的落点预览光点 */
+  预览光点半径: 0.09,
+  预览光点高度: 0.02,
+  预览光点分段: 20,
+  预览光点抬升: 0.03,
+
+  /* ⑤ 相机：3/4 侧后方机位，站到侧面才看得到刺猬的脸，而不是一团刺 */
+  相机高度: 1.7,            // 机位高度：压低到接近平视，脸才露得出来；调高就变成俯视看刺球
+  相机距离: 3.6,            // 机位到角色的水平距离：拉近脸更大，拉远能多看几格路
+  相机注视高度: 0.34,       // 视线落在角色身上的高度
+  相机侧角: 1.4,            // 机位绕角色偏到侧面的弧度：0 = 正后方只见背影，1.4 ≈ 横版；别超过 1.57，否则跑到角色前方就看不到下一格了
+  相机跟随系数: 0.08,       // 相机锚点追角色的速度；跳跃时锚点冻结，角色才看得见飞出去
+  相机朝向平滑: 0.08,       // 机位方向追下一格的速度；不平滑则每跳机位瞬移约 1 米，镜头会「跳」
+  注视跟随系数: 0.12,
+  视野角: 50,
+  近裁剪: 0.1,
+  远裁剪: 100,
+  最大像素比: 2,
+
+  /* ⑥ 场景与材质 */
+  雾密度: 0.035,
+  环境光强度: 0.8,
+  主光强度: 0.9,
+  主光位置: { x: -4, y: 8, z: 6 },
+  材质粗糙度: 0.85,
+  圆柱分段: 32,
+  球分段: 16,
+
+  /* ⑦ 全部颜色值（CSS 十六进制字符串） */
+  颜色: {
+    背景: '#1E1A2A',
+    地面: '#2C273C',
+    坐垫: '#6E7EA0',
+    速写本: '#CBB288',
+    木片: '#966E54',
+    花砖: '#728E72',
+    暖光: '#F7C776',
+    灯球暗: '#6B5C45',
+    角色: '#B7AACB',
+    眼睛: '#171522',
+    环境光: '#C9BEDD',
+    文字: '#F0E9D8',
+    遮罩: '#0B0812',
+    力量条底: '#3A344B',    // 灰区：踩空
+    力量条近格: '#527E76',  // 绿区：近跳 1 格
+    力量条远格: '#936A86',  // 紫区：远跳 2 格
+    力量指针: '#FFDF98',
+    判定框: '#A9A2BE',
+    落点成功: '#A8C0A0',
+    落点失败: '#D98A7A',
+  },
+
+  /* ⑧ 文案 */
+  文案: {
+    进度: '第 {n} / {total} 格',   // 显示「正在挑战」的格子，所以开局是第 2 / 15 格
+    提示: '按住蓄力，指针落在色块内起跳',
+    近格: '近 · 1 格',
+    远格: '远 · 2 格',
+    入框近: '近跳 1 格 · 稳稳落上',
+    入框远: '远跳 2 格 · 稳稳落上',
+    偏短: '没够着 · 框外 {d} 米',
+    过头: '落在两台之间 · 框外 {d} 米',
+    偏差行: '落点框外 {d} 米',
+    判定说明: '指针落在彩色区才入框，灰区一律跳空',
+    再出发: '再出发',
+  },
+  总格数: 15,
+
+  /* ⑨ 界面尺寸（像素） */
+  界面: {
+    边距: 20,
+    进度字号: 18,
+    提示字号: 15,
+    按钮字号: 16,
+    结果字号: 13,
+    行距px: 6,
+    力量条宽: 360,
+    力量条高: 26,
+    力量条圆角: 6,
+    指针宽px: 3,
+    指针溢出px: 5,
+    标注字号: 12,
+    提示底部: 92,
+    力量条底部: 34,
+    字距em: 0.05,
+    按钮竖内边距em: 0.6,
+    按钮横内边距em: 1.6,
+    描边宽px: 1,
+  },
+
+  /* ⑩ 基础数值：避免在逻辑里直接写死数字 */
+  数值: {
+    零: 0, 一: 1, 二: 2, 三: 3, 四: 4,
+    百: 100, 半: 0.5, 毫秒每秒: 1000,
+  },
+};
+
+/* 把 CONFIG 里的颜色和尺寸同步给 CSS，CSS 本身不写死颜色 */
+(function () {
+  const c = window.CONFIG;
+  const s = document.documentElement.style;
+  s.setProperty('--bg', c.颜色.背景);
+  s.setProperty('--text', c.颜色.文字);
+  s.setProperty('--mask', c.颜色.遮罩);
+  s.setProperty('--power-bg', c.颜色.力量条底);
+  s.setProperty('--needle-color', c.颜色.力量指针);
+  s.setProperty('--hint-fade', c.提示淡出秒 + 's');
+  s.setProperty('--dark-time', c.变暗秒 + 's');
+  s.setProperty('--mask-opacity', c.遮罩透明度);
+  s.setProperty('--edge', c.界面.边距 + 'px');
+  s.setProperty('--progress-size', c.界面.进度字号 + 'px');
+  s.setProperty('--hint-size', c.界面.提示字号 + 'px');
+  s.setProperty('--btn-size', c.界面.按钮字号 + 'px');
+  s.setProperty('--result-size', c.界面.结果字号 + 'px');
+  s.setProperty('--label-size', c.界面.标注字号 + 'px');
+  s.setProperty('--row-gap', c.界面.行距px + 'px');
+  s.setProperty('--power-w', c.界面.力量条宽 + 'px');
+  s.setProperty('--power-h', c.界面.力量条高 + 'px');
+  s.setProperty('--power-radius', c.界面.力量条圆角 + 'px');
+  s.setProperty('--needle-w', c.界面.指针宽px + 'px');
+  s.setProperty('--needle-pad', c.界面.指针溢出px + 'px');
+  s.setProperty('--hint-bottom', c.界面.提示底部 + 'px');
+  s.setProperty('--power-bottom', c.界面.力量条底部 + 'px');
+  s.setProperty('--letter-gap', c.界面.字距em + 'em');
+  s.setProperty('--btn-pad-y', c.界面.按钮竖内边距em + 'em');
+  s.setProperty('--btn-pad-x', c.界面.按钮横内边距em + 'em');
+  s.setProperty('--stroke-w', c.界面.描边宽px + 'px');
+})();
+</script>
+
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: var(--bg);
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    user-select: none;
+  }
+  canvas { display: block; }
+  #hudBox {
+    position: fixed; top: var(--edge); right: var(--edge);
+    display: flex; flex-direction: column; align-items: flex-end;
+    gap: var(--row-gap); pointer-events: none;
+  }
+  #hud {
+    color: var(--text); font-size: var(--progress-size);
+    letter-spacing: var(--letter-gap);
+  }
+  #hudDetail {
+    font-size: var(--result-size); letter-spacing: var(--letter-gap);
+  }
+  #hint {
+    position: fixed; left: 50%; bottom: var(--hint-bottom);
+    transform: translateX(-50%); color: var(--text);
+    font-size: var(--hint-size); opacity: 1; pointer-events: none;
+    transition: opacity var(--hint-fade) ease;
+  }
+  #hint.hidden { opacity: 0; }
+  #powerWrap {
+    position: fixed; left: 50%; bottom: var(--power-bottom);
+    transform: translateX(-50%); width: var(--power-w);
+    pointer-events: none;
+  }
+  #powerBar {
+    position: relative; width: 100%; height: var(--power-h);
+    background: var(--power-bg); border-radius: var(--power-radius);
+  }
+  #powerBar span {
+    position: absolute; top: 50%; transform: translate(-50%, -50%);
+    color: var(--text); font-size: var(--label-size);
+    letter-spacing: var(--letter-gap); white-space: nowrap;
+    text-shadow: 0 1px 3px var(--mask); pointer-events: none;
+  }
+  #needle {
+    position: absolute; left: 0%; top: calc(var(--needle-pad) * -1);
+    width: var(--needle-w);
+    height: calc(var(--power-h) + var(--needle-pad) * 2);
+    background: var(--needle-color);
+    box-shadow: 0 0 8px var(--needle-color);
+    border-radius: var(--power-radius);
+    transform: translateX(-50%);
+  }
+  #failLayer {
+    position: fixed; inset: 0; background: var(--mask); opacity: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: var(--edge); pointer-events: none;
+    transition: opacity var(--dark-time) ease;
+  }
+  #failLayer.show { opacity: var(--mask-opacity); pointer-events: auto; }
+  #failText { margin: 0; color: var(--text); font-size: var(--progress-size); }
+  #failDetail { margin: 0; color: var(--text); font-size: var(--result-size); }
+  #retryBtn {
+    padding: var(--btn-pad-y) var(--btn-pad-x); font-size: var(--btn-size);
+    color: var(--text); background: var(--power-bg);
+    border: var(--stroke-w) solid var(--needle-color); border-radius: var(--power-radius);
+    cursor: pointer;
+  }
+</style>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body data-page-node-id="MCA95VNwyDxw8JHMt406JS">
+  <div id="hudBox" data-page-node-id="E5wWV3wX4ggNM3qnNxWqLi">
+    <div id="hud" data-page-node-id="WGxaFfkSqCzk9BcFf4Lpgk"></div>
+    <div id="hudDetail" data-page-node-id="5CjIdAJlCRuQGwtRS1VfTX"></div>
+  </div>
+  <div id="hint" data-page-node-id="9QWSVFxG74YNsCxDLxAyn8"></div>
+  <div id="powerWrap" data-page-node-id="jitGmcGVyNeKcEOlpNTSUg">
+    <div id="powerBar" data-page-node-id="gYagywKrob7rYMDecHs4KF">
+      <span id="nearLabel" data-page-node-id="r9w2BvR40j1oe8ObivODA7"></span>
+      <span id="farLabel" data-page-node-id="NxxPYfKsiW33mCeIVlPPn3"></span>
+      <i id="needle" data-page-node-id="ShPCDorWcH01WlmE0i1j83"></i>
+    </div>
+  </div>
+  <div id="failLayer" data-page-node-id="jqTKSEMoxaEqNVzumTurvU">
+    <p id="failText" data-page-node-id="7cQlqAMui1oBmWZlsuOr8j"></p>
+    <p id="failDetail" data-page-node-id="CCTjX1qhNJvEcctyr5yrg9"></p>
+    <button id="retryBtn" type="button" data-page-node-id="htE1om4HvpBO3ItnDeoBcC"></button>
+  </div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const C = window.CONFIG;
+const N = C.数值;
+const SEG = C.分段;
+
+/* 界面回调占位，真正的实现集中在 setupMouseAndUI 里 */
+let hideHint = () => {};
+let showFail = () => {};
+let hideFail = () => {};
+let updateHUD = () => {};
+let showResult = () => {};
+let clearResult = () => {};
+
+// ============================================================
+// ① 场景与灯光
+// ============================================================
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(C.颜色.背景);
+scene.fog = new THREE.FogExp2(C.颜色.背景, C.雾密度);
+
+const ambientLight = new THREE.AmbientLight(C.颜色.环境光, C.环境光强度);
+scene.add(ambientLight);
+
+const keyLight = new THREE.DirectionalLight(C.颜色.暖光, C.主光强度);
+keyLight.position.set(C.主光位置.x, C.主光位置.y, C.主光位置.z);
+scene.add(keyLight);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, C.最大像素比));
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(C.地面宽, C.地面深),
+  new THREE.MeshStandardMaterial({ color: C.颜色.地面, roughness: C.材质粗糙度 })
+);
+ground.rotation.x = -Math.PI / N.二;
+ground.position.set(C.地面中心.x, C.地面高度, C.地面中心.z);
+scene.add(ground);
+
+// ============================================================
+// ② 十五格跳墩与路灯
+// ============================================================
+const platforms = C.路线.map((格) => ({
+  pos: { x: 格.x, z: 格.z },
+  shape: 格.型,
+  color: C.颜色[格.型],
+}));
+
+const tileMaterial = new THREE.MeshStandardMaterial({
+  color: C.颜色.花砖,
+  roughness: C.材质粗糙度,
+  emissive: C.颜色.暖光,
+  emissiveIntensity: N.零,
+});
+
+// 按路线配置生成 15 个不同形状的扁墩
+platforms.forEach((p) => {
+  let geo;
+  if (p.shape === '坐垫') {
+    geo = new THREE.CylinderGeometry(C.墩子直径 / N.二, C.墩子直径 / N.二, C.墩子高度, C.圆柱分段);
+  } else if (p.shape === '速写本') {
+    geo = new THREE.BoxGeometry(C.墩子直径, C.墩子高度, C.速写本深度);
+  } else if (p.shape === '木片') {
+    geo = new THREE.BoxGeometry(C.墩子直径, C.墩子高度, C.木片深度);
+  } else {
+    geo = new THREE.BoxGeometry(C.墩子直径, C.墩子高度, C.墩子直径);
+  }
+  const mat = p.shape === '花砖'
+    ? tileMaterial
+    : new THREE.MeshStandardMaterial({ color: p.color, roughness: C.材质粗糙度 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(p.pos.x, C.墩子高度 / N.二, p.pos.z);
+  scene.add(mesh);
+});
+
+// 路灯：细杆 + 灯球 + 初始强度为零的点光源
+const pole = new THREE.Mesh(
+  new THREE.CylinderGeometry(C.灯杆半径, C.灯杆半径, C.路灯高度, C.圆柱分段),
+  new THREE.MeshStandardMaterial({ color: C.颜色.暖光, roughness: C.材质粗糙度 })
+);
+pole.position.set(C.路灯坐标.x, C.路灯高度 / N.二, C.路灯坐标.z);
+scene.add(pole);
+
+const bulbMaterial = new THREE.MeshStandardMaterial({
+  color: C.颜色.灯球暗,
+  emissive: C.颜色.暖光,
+  emissiveIntensity: N.零,
+});
+const bulb = new THREE.Mesh(
+  new THREE.SphereGeometry(C.灯球半径, C.球分段, C.球分段),
+  bulbMaterial
+);
+bulb.position.set(C.路灯坐标.x, C.路灯高度, C.路灯坐标.z);
+scene.add(bulb);
+
+const lampLight = new THREE.PointLight(
+  C.颜色.暖光, C.灯初始强度, C.灯光照射距离, C.灯光衰减
+);
+lampLight.position.copy(bulb.position);
+scene.add(lampLight);
+
+// ============================================================
+// ③ 角色
+// ============================================================
+const character = new THREE.Group();
+scene.add(character);
+
+const hedgehogLoader = new GLTFLoader();
+hedgehogLoader.load('./assets/hedgehog.glb', ({ scene: hedgehog }) => {
+  const bounds = new THREE.Box3().setFromObject(hedgehog);
+  const size = bounds.getSize(new THREE.Vector3());
+  if (size.y <= 0) {
+    console.error('刺猬模型高度无效，无法显示。');
+    return;
+  }
+  const center = bounds.getCenter(new THREE.Vector3());
+  const scale = C.角色身高 / size.y;
+  hedgehog.scale.setScalar(scale);
+  hedgehog.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
+  character.add(hedgehog);
+}, undefined, (error) => {
+  console.error('刺猬模型加载失败：', error);
+});
+
+// ============================================================
+// ④ 相机
+// ============================================================
+const camera = new THREE.PerspectiveCamera(
+  C.视野角, window.innerWidth / window.innerHeight, C.近裁剪, C.远裁剪
+);
+const forwardDir = new THREE.Vector3(N.一, N.零, N.零);      // 本跳的目标方向，起跳瞬间切换
+const smoothForward = new THREE.Vector3(N.一, N.零, N.零);   // 机位实际方向：每帧平滑追 forwardDir
+const camSideDir = new THREE.Vector3();                      // 侧后机位方向：把 smoothForward 绕竖轴偏一个侧角
+const upAxis = new THREE.Vector3(N.零, N.一, N.零);          // 绕 Y 轴旋转用的竖直轴
+const cameraAnchor = new THREE.Vector3();
+const lookTarget = new THREE.Vector3();
+const followPoint = new THREE.Vector3();
+const desiredPos = new THREE.Vector3();
+const desiredLook = new THREE.Vector3();
+
+// 相机只跟随「锚点」；跳跃时冻结锚点，角色才会真的从画面里飞出去
+function updateCamera(lerpFactor, lookLerpFactor) {
+  if (!jumping) {
+    cameraAnchor.lerp(character.position, lerpFactor);
+  }
+  smoothForward.lerp(forwardDir, C.相机朝向平滑).normalize();
+  camSideDir.copy(smoothForward).applyAxisAngle(upAxis, C.相机侧角);
+  followPoint.copy(cameraAnchor);
+  followPoint.y = C.墩子高度;
+  desiredPos.copy(followPoint).addScaledVector(camSideDir, -C.相机距离);
+  desiredPos.y += C.相机高度;
+  camera.position.copy(desiredPos);
+
+  desiredLook.copy(followPoint);
+  desiredLook.y += C.相机注视高度;
+  lookTarget.lerp(desiredLook, lookLerpFactor);
+  camera.lookAt(lookTarget);
+}
+
+// 窗口缩放时同步相机宽高比与渲染尺寸
+function handleResize() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+window.addEventListener('resize', handleResize);
+
+// ============================================================
+// ⑤ 蓄力与跳跃
+// ============================================================
+let currentIndex = N.零;
+let charging = false;
+let jumping = false;
+let failed = false;
+let hasInteracted = false;
+let chargeValue = N.零;
+let chargeStartTime = N.零;
+let jumpStartTime = N.零;
+let jumpTarget = null;
+let jumpTargetIndex = N.零;
+let jumpZone = '';
+let targetYaw = N.零;         // 角色最终该朝的角度：起跳时更新，每帧平滑转过去
+const jumpFrom = new THREE.Vector3();
+const jumpTo = new THREE.Vector3();
+
+// 取得相邻的下一格（近跳 1 格的目标）；站在最后一格时返回空
+function getTargetPlatform() {
+  return platforms[currentIndex + N.一];
+}
+
+// 取得隔一格的墩子（远跳 2 格的目标）；不存在时返回空
+function getFarPlatform() {
+  return platforms[currentIndex + N.二];
+}
+
+// 求水平面内从 a 指向 b 的单位向量
+function getFlatDirection(from, to) {
+  return new THREE.Vector3(to.x - from.x, N.零, to.z - from.z).normalize();
+}
+
+// 求 a 到 b 的水平距离
+function getFlatDistance(a, b) {
+  return Math.hypot(b.x - a.x, b.z - a.z);
+}
+
+// 按指针所在分段算出：跳哪一格、跳多远、朝哪个方向、是否会入框
+function aim(v) {
+  const near = getTargetPlatform();
+  const far = getFarPlatform();
+  if (!near) return null;
+  const from = character.position;
+  const nearDist = getFlatDistance(from, near.pos);
+  const nearDir = getFlatDirection(from, near.pos);
+  const drift = (u) => (u * N.二 - N.一) * C.色块落点余量;
+  const driftGray = (u) => (u * N.二 - N.一) * C.灰段漂移;
+
+  // 没有第 2 格时，把近格色块一直延到满格，只留最左的跳短灰区
+  if (!far) {
+    if (v < SEG.近格起点) {
+      const u = v / SEG.近格起点;
+      return {
+        zone: 'short', target: null, targetIndex: N.零,
+        distance: C.跳短距离 + u * C.灰段漂移, dir: nearDir,
+      };
+    }
+    const u = (v - SEG.近格起点) / (SEG.远格终点 - SEG.近格起点);
+    return {
+      zone: 'near', target: near, targetIndex: currentIndex + N.一,
+      distance: nearDist + drift(u), dir: nearDir,
+    };
+  }
+
+  const farDist = getFlatDistance(from, far.pos);
+  const farDir = getFlatDirection(from, far.pos);
+
+  if (v < SEG.近格起点) {
+    const u = v / SEG.近格起点;
+    return {
+      zone: 'short', target: null, targetIndex: N.零,
+      distance: C.跳短距离 + u * C.灰段漂移, dir: nearDir,
+    };
+  }
+  if (v <= SEG.近格终点) {
+    const u = (v - SEG.近格起点) / (SEG.近格终点 - SEG.近格起点);
+    return {
+      zone: 'near', target: near, targetIndex: currentIndex + N.一,
+      distance: nearDist + drift(u), dir: nearDir,
+    };
+  }
+  if (v < SEG.远格起点) {
+    const u = (v - SEG.近格终点) / (SEG.远格起点 - SEG.近格终点);
+    return {
+      zone: 'between', target: null, targetIndex: N.零,
+      distance: (nearDist + farDist) / N.二 + driftGray(u),
+      dir: nearDir,
+    };
+  }
+  const u = (v - SEG.远格起点) / (SEG.远格终点 - SEG.远格起点);
+  return {
+    zone: 'far', target: far, targetIndex: currentIndex + N.二,
+    distance: farDist + drift(u), dir: farDir,
+  };
+}
+
+// 按下左键：记录起始时刻并开始蓄力，首次操作后隐藏提示
+function startCharge() {
+  if (jumping || failed || !getTargetPlatform()) return;
+  charging = true;
+  chargeValue = N.零;
+  chargeStartTime = performance.now();
+  if (!hasInteracted) {
+    hasInteracted = true;
+    hideHint();
+  }
+}
+
+// 每帧把蓄力值算成 0 → 1 → 0 的三角波，作为力量条指针位置
+function updateCharge(now) {
+  if (!charging) return;
+  const phase = ((now - chargeStartTime) / (C.蓄力周期秒 * N.毫秒每秒)) % N.一;
+  chargeValue = phase <= C.数值.半
+    ? phase * N.二
+    : (N.一 - phase) * N.二;
+}
+
+// 松开左键：取指针所在分段的目标与距离，自动朝目标起跳
+function releaseAndJump() {
+  if (!charging) return;
+  updateCharge(performance.now());
+  charging = false;
+  const plan = aim(chargeValue);
+  if (!plan) return;
+
+  jumpTarget = plan.target;
+  jumpTargetIndex = plan.targetIndex;
+  jumpZone = plan.zone;
+  jumpFrom.copy(character.position);
+  jumpTo.set(
+    character.position.x + plan.dir.x * plan.distance,
+    C.墩子高度,
+    character.position.z + plan.dir.z * plan.distance
+  );
+  jumpStartTime = performance.now();
+  jumping = true;
+  targetYaw = Math.atan2(plan.dir.x, plan.dir.z) + C.角色偏头角;
+  forwardDir.copy(plan.dir);
+}
+
+// 每帧推进跳跃轨迹，到时间后交给落点判定
+function updateJump(now) {
+  if (!jumping) return;
+  const t = Math.min((now - jumpStartTime) / (C.滞空秒 * N.毫秒每秒), N.一);
+  character.position.x = jumpFrom.x + (jumpTo.x - jumpFrom.x) * t;
+  character.position.z = jumpFrom.z + (jumpTo.z - jumpFrom.z) * t;
+  character.position.y = C.墩子高度 + C.弧高 * C.抛物线系数 * t * (N.一 - t);
+  if (t >= N.一) {
+    jumping = false;
+    checkLanding();
+  }
+}
+
+// ============================================================
+// ⑥ 落点判定与反馈
+// ============================================================
+let sinkStartTime = N.零;
+let lampOn = false;
+let lampStartTime = N.零;
+let snapping = false;
+let snapStartTime = N.零;
+let falling = false;
+let fallSinkStart = N.零;
+let markVisibleUntil = N.零;
+const snapFrom = new THREE.Vector3();
+const snapTo = new THREE.Vector3();
+let targetFrame;
+let frameEdges;
+let landingMark;
+let previewDot;
+
+// 按目标墩的实际长宽算出方形判定区的半宽与半深，画框和判定共用同一份尺寸
+function getHitHalfSize(platform) {
+  let depth = C.墩子直径;
+  if (platform.shape === '速写本') depth = C.速写本深度;
+  if (platform.shape === '木片') depth = C.木片深度;
+  return {
+    halfW: C.墩子直径 / N.二 - C.判定区内缩,
+    halfD: depth / N.二 - C.判定区内缩,
+  };
+}
+
+// 创建方形判定框、真实落点标记，以及蓄力时的落点预览光点
+function createLandingVisuals() {
+  const frameMat = new THREE.MeshBasicMaterial({
+    color: C.颜色.判定框,
+    transparent: true,
+    opacity: C.判定框不透明度,
+    depthWrite: false,
+  });
+  const t = C.判定框线宽;
+  const h = C.判定框厚度;
+  targetFrame = new THREE.Group();
+  frameEdges = [
+    new THREE.Mesh(new THREE.BoxGeometry(N.一, h, t), frameMat),
+    new THREE.Mesh(new THREE.BoxGeometry(N.一, h, t), frameMat),
+    new THREE.Mesh(new THREE.BoxGeometry(t, h, N.一), frameMat),
+    new THREE.Mesh(new THREE.BoxGeometry(t, h, N.一), frameMat),
+  ];
+  frameEdges.forEach((edge) => {
+    edge.renderOrder = N.一;
+    targetFrame.add(edge);
+  });
+  scene.add(targetFrame);
+
+  landingMark = new THREE.Mesh(
+    new THREE.CylinderGeometry(
+      C.落点标记半径, C.落点标记半径, C.落点标记高度, C.落点标记分段
+    ),
+    new THREE.MeshBasicMaterial({ color: C.颜色.落点失败, depthTest: false })
+  );
+  landingMark.renderOrder = N.一;
+  landingMark.visible = false;
+  scene.add(landingMark);
+
+  previewDot = new THREE.Mesh(
+    new THREE.CylinderGeometry(
+      C.预览光点半径, C.预览光点半径, C.预览光点高度, C.预览光点分段
+    ),
+    new THREE.MeshBasicMaterial({ color: C.颜色.落点失败, depthTest: false })
+  );
+  previewDot.renderOrder = N.二;
+  previewDot.visible = false;
+  scene.add(previewDot);
+}
+
+// 把方形判定框的四条亮边贴到指定墩子边缘
+function placeFrameOn(platform) {
+  const size = getHitHalfSize(platform);
+  const t = C.判定框线宽;
+  targetFrame.position.set(
+    platform.pos.x, C.墩子高度 + C.判定框抬升, platform.pos.z
+  );
+  frameEdges[N.零].scale.x = size.halfW * N.二 + t;
+  frameEdges[N.零].position.z = -size.halfD;
+  frameEdges[N.一].scale.x = size.halfW * N.二 + t;
+  frameEdges[N.一].position.z = size.halfD;
+  frameEdges[N.二].scale.z = size.halfD * N.二 + t;
+  frameEdges[N.二].position.x = -size.halfW;
+  frameEdges[N.三].scale.z = size.halfD * N.二 + t;
+  frameEdges[N.三].position.x = size.halfW;
+}
+
+// 每帧把判定框贴到「指针预测的落脚格」，并把预览光点放在真实预测落点上
+function updateAimVisuals() {
+  const near = getTargetPlatform();
+  if (!charging) {
+    previewDot.visible = false;
+    targetFrame.visible = !!near;
+    if (near) placeFrameOn(near);
+    return;
+  }
+  const plan = aim(chargeValue);
+  if (!plan) return;
+  const from = character.position;
+  const hit = !!plan.target;
+  const frameOn = plan.target || near;
+  targetFrame.visible = !!frameOn;
+  if (frameOn) placeFrameOn(frameOn);
+
+  previewDot.position.set(
+    from.x + plan.dir.x * plan.distance,
+    (hit ? C.墩子高度 : C.地面高度) + C.预览光点抬升,
+    from.z + plan.dir.z * plan.distance
+  );
+  previewDot.material.color.set(hit ? C.颜色.落点成功 : C.颜色.落点失败);
+  previewDot.visible = true;
+}
+
+// 在真实落点留下痕迹，成功与跳空用不同颜色、不同高度
+function showLandingMark(hit) {
+  const y = (hit ? C.墩子高度 : C.地面高度) + C.落点标记抬升;
+  landingMark.position.set(character.position.x, y, character.position.z);
+  landingMark.material.color.set(hit ? C.颜色.落点成功 : C.颜色.落点失败);
+  landingMark.visible = true;
+  markVisibleUntil = performance.now() + C.落点标记留痕秒 * N.毫秒每秒;
+}
+
+// 每帧按留痕时长收起落点标记；跳空时一直保留到重置
+function updateLandingMark(now) {
+  if (failed || !landingMark.visible) return;
+  if (now >= markVisibleUntil) landingMark.visible = false;
+}
+
+// 命中后启动短平滑吸附，让「落点被拉回格心」这个动作看得见
+function startSnap(target) {
+  snapFrom.copy(character.position);
+  snapTo.set(target.pos.x, C.墩子高度, target.pos.z);
+  snapStartTime = performance.now();
+  snapping = true;
+}
+
+// 每帧推进吸附插值
+function updateSnap(now) {
+  if (!snapping) return;
+  const t = Math.min((now - snapStartTime) / (C.吸附时长秒 * N.毫秒每秒), N.一);
+  const e = smoothstep(t);
+  character.position.x = snapFrom.x + (snapTo.x - snapFrom.x) * e;
+  character.position.z = snapFrom.z + (snapTo.z - snapFrom.z) * e;
+  if (t >= N.一) snapping = false;
+}
+
+// 落点在目标墩方形判定区内算成功并吸附，出框一律判为跳空
+function checkLanding() {
+  const ref = jumpTarget || getTargetPlatform();
+  if (!ref) return;
+  const size = getHitHalfSize(ref);
+  const dx = Math.abs(character.position.x - ref.pos.x);
+  const dz = Math.abs(character.position.z - ref.pos.z);
+  const outside = Math.max(dx - size.halfW, dz - size.halfD);
+  const hit = !!jumpTarget && outside <= N.零;
+  showLandingMark(hit);
+  showResult(hit, outside, jumpZone);
+  if (hit) {
+    currentIndex = jumpTargetIndex;
+    startSnap(jumpTarget);
+    triggerSink();
+    if (currentIndex + N.一 === C.亮灯格) lightLamp();
+  } else {
+    triggerFall();
+  }
+}
+
+// 记录落地时刻，用来播放轻微下沉
+function triggerSink() {
+  sinkStartTime = performance.now();
+}
+
+// 每帧让下沉量按正弦回弹到零
+function updateSink(now) {
+  if (jumping || failed || falling) return;
+  const t = (now - sinkStartTime) / (C.落地沉降秒 * N.毫秒每秒);
+  if (t >= N.一) {
+    character.position.y = C.墩子高度;
+    return;
+  }
+  character.position.y = C.墩子高度 - C.落地沉降深度 * Math.sin(Math.PI * t);
+}
+
+// 第 5 格落稳后开始点灯
+function lightLamp() {
+  lampOn = true;
+  lampStartTime = performance.now();
+}
+
+// 两端慢、中间快的平滑插值
+function smoothstep(t) {
+  return t * t * (C.数值.三 - C.数值.二 * t);
+}
+
+// 沿最短路径在两个角度之间插值，避免在 ±180° 附近绕一大圈
+function angleLerp(from, to, t) {
+  let delta = (to - from) % (Math.PI * N.二);
+  if (delta > Math.PI) delta -= Math.PI * N.二;
+  if (delta < -Math.PI) delta += Math.PI * N.二;
+  return from + delta * t;
+}
+
+// 每帧把角色朝向平滑转向前进方向，折返段不会瞬间掉头
+function updateFacing() {
+  character.rotation.y = angleLerp(character.rotation.y, targetYaw, C.角色转身平滑);
+}
+
+// 每帧把灯光、灯球自发光和花砖自发光一起推到目标值
+function updateLamp(now) {
+  if (!lampOn) return;
+  const t = Math.min((now - lampStartTime) / (C.亮灯秒 * N.毫秒每秒), N.一);
+  const e = smoothstep(t);
+  lampLight.intensity = C.灯初始强度 + (C.灯目标强度 - C.灯初始强度) * e;
+  bulbMaterial.emissiveIntensity = C.灯球目标自发光 * e;
+  tileMaterial.emissiveIntensity = C.花砖目标自发光 * e;
+}
+
+// 跳空：停止操作、启动踩空下沉并淡入遮罩
+function triggerFall() {
+  failed = true;
+  falling = true;
+  fallSinkStart = performance.now();
+  showFail();
+}
+
+// 每帧让跳空的角色从墩面沉到地面，视觉上真的「掉下去了」
+function updateFallSink(now) {
+  if (!falling) return;
+  const t = Math.min((now - fallSinkStart) / (C.跳空下沉秒 * N.毫秒每秒), N.一);
+  character.position.y = C.墩子高度 + (C.地面高度 - C.墩子高度) * smoothstep(t);
+  if (t >= N.一) falling = false;
+}
+
+// ============================================================
+// ⑦ 界面与重置
+// ============================================================
+
+// 回到坐垫：清掉蓄力、跳跃、失败、痕迹与灯光状态
+function resetLevel() {
+  currentIndex = N.零;
+  charging = false;
+  jumping = false;
+  failed = false;
+  snapping = false;
+  falling = false;
+  chargeValue = N.零;
+  jumpTarget = null;
+  jumpTargetIndex = N.零;
+  jumpZone = '';
+  lampOn = false;
+  lampLight.intensity = C.灯初始强度;
+  bulbMaterial.emissiveIntensity = N.零;
+  tileMaterial.emissiveIntensity = N.零;
+  const start = platforms[N.零].pos;
+  const next = platforms[N.一].pos;
+  character.position.set(start.x, C.墩子高度, start.z);
+  forwardDir.copy(getFlatDirection(start, next));
+  smoothForward.copy(forwardDir);
+  targetYaw = Math.atan2(forwardDir.x, forwardDir.z) + C.角色偏头角;
+  character.rotation.y = targetYaw;
+  sinkStartTime = performance.now();
+  cameraAnchor.copy(character.position);
+  landingMark.visible = false;
+  previewDot.visible = false;
+  hideFail();
+  clearResult();
+  updateCamera(N.一, N.一);
+}
+
+// 鼠标输入与界面逻辑集中在这里；以后加触屏只需在本函数内追加监听
+function setupMouseAndUI() {
+  const hud = document.getElementById('hud');
+  const hudDetail = document.getElementById('hudDetail');
+  const hint = document.getElementById('hint');
+  const powerBar = document.getElementById('powerBar');
+  const needle = document.getElementById('needle');
+  const nearLabel = document.getElementById('nearLabel');
+  const farLabel = document.getElementById('farLabel');
+  const failLayer = document.getElementById('failLayer');
+  const failText = document.getElementById('failText');
+  const failDetail = document.getElementById('failDetail');
+  const retryBtn = document.getElementById('retryBtn');
+
+  hint.textContent = C.文案.提示;
+  nearLabel.textContent = C.文案.近格;
+  farLabel.textContent = C.文案.远格;
+  retryBtn.textContent = C.文案.再出发;
+
+  hideHint = () => hint.classList.add('hidden');
+  showFail = () => failLayer.classList.add('show');
+  hideFail = () => failLayer.classList.remove('show');
+
+  // 按 CONFIG 分段生成力量条的彩色色块；没有第 2 格时把近格色块一直延到满格
+  let lastHasFar = null;
+  function buildPowerBar(hasFar) {
+    const stops = hasFar
+      ? [
+          [N.零, C.颜色.力量条底],
+          [SEG.近格起点, C.颜色.力量条底],
+          [SEG.近格起点, C.颜色.力量条近格],
+          [SEG.近格终点, C.颜色.力量条近格],
+          [SEG.近格终点, C.颜色.力量条底],
+          [SEG.远格起点, C.颜色.力量条底],
+          [SEG.远格起点, C.颜色.力量条远格],
+          [SEG.远格终点, C.颜色.力量条远格],
+        ]
+      : [
+          [N.零, C.颜色.力量条底],
+          [SEG.近格起点, C.颜色.力量条底],
+          [SEG.近格起点, C.颜色.力量条近格],
+          [SEG.远格终点, C.颜色.力量条近格],
+        ];
+    powerBar.style.background = 'linear-gradient(90deg,'
+      + stops.map(([p, col]) => col + ' ' + (p * N.百) + '%').join(',')
+      + ')';
+    const nearCenter = hasFar
+      ? (SEG.近格起点 + SEG.近格终点) / N.二
+      : (SEG.近格起点 + SEG.远格终点) / N.二;
+    nearLabel.style.left = (nearCenter * N.百) + '%';
+    farLabel.style.left = ((SEG.远格起点 + SEG.远格终点) / N.二 * N.百) + '%';
+    farLabel.style.display = hasFar ? '' : 'none';
+  }
+
+  // 落地后把「入框 / 框外多少米」这类边界信息同步到界面
+  showResult = (hit, outside, zone) => {
+    const d = Math.max(outside, N.零).toFixed(C.数值.二);
+    hudDetail.textContent = hit
+      ? (zone === 'far' ? C.文案.入框远 : C.文案.入框近)
+      : C.文案.偏差行.replace('{d}', d);
+    hudDetail.style.color = hit ? C.颜色.落点成功 : C.颜色.落点失败;
+    failText.textContent = (zone === 'between' ? C.文案.过头 : C.文案.偏短).replace('{d}', d);
+    failDetail.textContent = C.文案.判定说明;
+  };
+
+  // 重置时清掉上一跳的判定文字
+  clearResult = () => {
+    hudDetail.textContent = '';
+    hudDetail.style.color = C.颜色.文字;
+    failText.textContent = '';
+    failDetail.textContent = C.文案.判定说明;
+  };
+
+  // 每帧刷新右上角格数、力量条指针与分段色块
+  updateHUD = () => {
+    const shown = Math.min(currentIndex + N.一, C.总格数);
+    hud.textContent = C.文案.进度.replace('{n}', shown).replace('{total}', C.总格数);
+    const hasFar = !!getFarPlatform();
+    if (hasFar !== lastHasFar) {
+      buildPowerBar(hasFar);
+      lastHasFar = hasFar;
+    }
+    needle.style.left = (chargeValue * N.百) + '%';
+  };
+
+  // 鼠标移出窗口或失去焦点时，把按住的状态正确收尾
+  const releaseOutside = () => {
+    if (charging) releaseAndJump();
+  };
+
+  window.addEventListener('mousedown', (event) => {
+    if (event.button !== N.零) return;
+    startCharge();
+  });
+  window.addEventListener('mouseup', (event) => {
+    if (event.button !== N.零) return;
+    releaseAndJump();
+  });
+  document.addEventListener('mouseleave', releaseOutside);
+  window.addEventListener('mouseout', (event) => {
+    if (!event.relatedTarget) releaseOutside();
+  });
+  window.addEventListener('blur', releaseOutside);
+  retryBtn.addEventListener('click', () => resetLevel());
+}
+
+// 主循环：依次推进蓄力、跳跃、吸附、下沉、灯光、瞄准可视化、相机和界面
+function animate(now) {
+  requestAnimationFrame(animate);
+  updateCharge(now);
+  updateJump(now);
+  updateSnap(now);
+  updateSink(now);
+  updateFallSink(now);
+  updateFacing();
+  updateLamp(now);
+  updateLandingMark(now);
+  updateAimVisuals();
+  updateCamera(C.相机跟随系数, C.注视跟随系数);
+  updateHUD();
+  renderer.render(scene, camera);
+}
+
+setupMouseAndUI();
+createLandingVisuals();
+resetLevel();
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

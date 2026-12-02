@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-page-node-id="s5dwC5V8zHu7jcNkfMDBgK">
 <head data-page-node-id="i6yXN7h4ylAD9GWNqEksrR">
 <meta charset="UTF-8" data-page-node-id="zoHCRKNwvHnDwuyijHq3UD">
-<title>暮色花园 · 15 格路线</title>
+<title>暮色花园 · 18 格路线</title>
 
 <script>
 /* ============================================================
@@ -11,41 +11,43 @@
    ============================================================ */
 window.CONFIG = {
 
-  /* ① 完整 15 格路线：路线图坐标，x 向东 / z 向北，单位米
+  /* ① 完整 18 格路线：路线图坐标，x 向东 / z 向北，单位米
      型 = 跳墩形状，同时也是 ⑦ 颜色表的键名；数组顺序就是跳跃顺序，格号从 1 起 */
-  // 先过城堡正门，再沿侧墙和后花园走三段直路。
+  // 从正门落到花砖，经前庭转入花园，沿两侧与后花坛绕城。
   路线: [
-    { 型: '坐垫', x: -1.5, z: 2.5 }, // 1
-    { 型: '速写本', x: 0.4, z: 2.5 }, // 2
-    { 型: '花砖', x: 2.3, z: 2.5 }, // 3
-    { 型: '木片', x: 4.2, z: 2.5 }, // 4
-    { 型: '花砖', x: 6.1, z: 2.5 }, // 5
-    { 型: '木片', x: 8, z: 2.5 }, // 6
-    { 型: '花砖', x: 8, z: 4.4 }, // 7
-    { 型: '花砖', x: 8, z: 6.3 }, // 8
-    { 型: '木片', x: 8, z: 8.2 }, // 9
-    { 型: '花砖', x: 8, z: 10.1 }, // 10
-    { 型: '花砖', x: 8, z: 12 }, // 11
-    { 型: '木片', x: 6.1, z: 12 }, // 12
-    { 型: '花砖', x: 4.2, z: 12 }, // 13
-    { 型: '花砖', x: 2.3, z: 12 }, // 14
-    { 型: '花砖', x: 0.4, z: 12 }, // 15
+    { 型: '门槛', x: -1.5, z: 2.5 }, // 1
+    { 型: '花砖', x: -0.22, z: 2.5, 尺寸: 0.82, 顶面: 0.34 }, // 2
+    { 型: '木片', x: 0.83, z: 2.5, 尺寸: 0.92, 顶面: 0.26 }, // 3
+    { 型: '花砖', x: 1.89, z: 2.5, 尺寸: 0.92 }, // 4
+    { 型: '木片', x: 2.95, z: 2.5 }, // 5，前庭转角
+    { 型: '花砖', x: 2.95, z: 3.95 }, // 6
+    { 型: '木片', x: 2.95, z: 5.8 }, // 7
+    { 型: '花砖', x: 2.95, z: 7.65 }, // 8
+    { 型: '木片', x: 2.95, z: 9.5 }, // 9
+    { 型: '花砖', x: 0.81, z: 9.5 }, // 10
+    { 型: '花砖', x: -1.33, z: 9.5 }, // 11
+    { 型: '木片', x: -3.47, z: 9.5 }, // 12
+    { 型: '花砖', x: -5.61, z: 9.5 }, // 13
+    { 型: '花砖', x: -7.75, z: 9.5 }, // 14
+    { 型: '木片', x: -7.75, z: 7.55 }, // 15
+    { 型: '花砖', x: -7.75, z: 5.6 }, // 16
+    { 型: '花砖', x: -7.75, z: 3.65 }, // 17
+    { 型: '花砖', x: -7.75, z: 1.7 }, // 18
   ],
-  亮灯格: 5,   // 落在第几格时路灯亮（路线图标注灯在第 5 格旁）
-  路灯坐标: { x: 6.1, z: 3.8 },
+  首个转角格: 5,
+  亮灯格: 9,
+  开花格: 14,
+  路灯坐标: { x: 1.95, z: 8.35 },
 
   /* ② 尺寸（米） */
   地面宽: 24,
   地面深: 28,
-  地面中心: { x: 3.5, z: 11 },   // 把地面挪到路线中心，才罩得住 z=20.2 的终点
+  地面中心: { x: -2.2, z: 3 },
   地面高度: 0,
   墩子直径: 1.2,
   墩子高度: 0.2,
-  速写本深度: 0.9,
   木片深度: 0.9,
   路灯高度: 1.5,
-  灯杆半径: 0.03,
-  灯球半径: 0.12,
   角色身高: 0.6,
   角色偏头角: 0.82,        // 在前进方向和左侧镜头之间偏头，露出脸和眼睛
   角色转身平滑: 0.16,       // 起跳转身的插值速度：越小转得越慢，折返段不会瞬间掉头
@@ -77,13 +79,9 @@ window.CONFIG = {
   },
 
   /* ④ 灯光与反馈 */
-  灯初始强度: 0,
-  灯目标强度: 3,
   亮灯秒: 0.6,
-  灯球目标自发光: 1.8,
-  花砖目标自发光: 0.9,
-  灯光照射距离: 6,
-  灯光衰减: 2,
+  灯芯目标自发光: 1.8,
+  跳墩回色秒: 0.42,
   变暗秒: 0.4,
   遮罩透明度: 0.72,
   提示淡出秒: 0.35,
@@ -109,7 +107,7 @@ window.CONFIG = {
   /* ⑤ 相机：低位左侧分段取景，段内机位静止 */
   相机偏移: [0, 1.58, -4.65],
   相机注视偏移: [0, 0.46, 0.15],
-  相机切换秒: 0.55,
+  相机切换秒: 1.60,
   横向取景宽度: 8.35,
   开场视野角: 50,
   近裁剪: 0.1,
@@ -117,27 +115,22 @@ window.CONFIG = {
   最大像素比: 2,
 
   /* ⑥ 场景与材质 */
-  雾密度: 0.035,
-  环境光强度: 0.8,
-  主光强度: 0.9,
-  主光位置: { x: -4, y: 8, z: 6 },
+  雾密度: 0.024,
+  环境光强度: 0.66,
+  主光强度: 2.35,
+  主光位置: { x: 5.7, y: 8.2, z: -4.5 },
   材质粗糙度: 0.85,
   圆柱分段: 32,
   球分段: 16,
 
   /* ⑦ 全部颜色值（CSS 十六进制字符串） */
   颜色: {
-    背景: '#1E1A2A',
-    地面: '#2C273C',
-    坐垫: '#6E7EA0',
-    速写本: '#CBB288',
+    背景: '#2C273D',
+    地面: '#373246',
     木片: '#966E54',
     花砖: '#728E72',
-    暖光: '#F7C776',
-    灯球暗: '#6B5C45',
     角色: '#B7AACB',
     眼睛: '#171522',
-    环境光: '#C9BEDD',
     文字: '#F0E9D8',
     遮罩: '#0B0812',
     力量条底: '#3A344B',    // 灰区：踩空
@@ -151,7 +144,7 @@ window.CONFIG = {
 
   /* ⑧ 文案 */
   文案: {
-    进度: '第 {n} / {total} 格',   // 显示「正在挑战」的格子，所以开局是第 2 / 15 格
+    进度: '第 {n} / {total} 格',   // 显示当前所在的格子
     提示: '按住蓄力，指针落在色块内起跳',
     近格: '近 · 1 格',
     远格: '远 · 2 格',
@@ -163,7 +156,7 @@ window.CONFIG = {
     判定说明: '指针落在彩色区才入框，灰区一律跳空',
     再出发: '再出发',
   },
-  总格数: 15,
+  get 总格数() { return this.路线.length; },
 
   /* ⑨ 界面尺寸（像素） */
   界面: {
@@ -240,6 +233,7 @@ window.CONFIG = {
     position: fixed; top: var(--edge); right: var(--edge);
     display: flex; flex-direction: column; align-items: flex-end;
     gap: var(--row-gap); pointer-events: none;
+    text-shadow: 0 1px 3px #201522, 0 0 8px #201522;
   }
   #hud {
     color: var(--text); font-size: var(--progress-size);
@@ -248,6 +242,35 @@ window.CONFIG = {
   #hudDetail {
     font-size: var(--result-size); letter-spacing: var(--letter-gap);
   }
+  #glowHUD {
+    position: fixed;
+    z-index: 4;
+    top: var(--glow-top);
+    right: var(--glow-right);
+    max-height: calc(100% - var(--glow-top) - var(--glow-bottom));
+    overflow: auto;
+    padding: 9px 12px;
+    border: 1px solid #e7c68e42;
+    border-radius: 12px;
+    background: #251c2be8;
+    color: #fff1da;
+    text-align: right;
+    font-size: 13px;
+  }
+  body.intro #glowHUD { display: none; }
+  #glowHUD .glowTally { margin: 0 0 5px; }
+  .glowExchange {
+    padding: 3px 7px;
+    border: 1px solid #e7c68e72;
+    border-radius: 12px;
+    background: #4b3a42;
+    color: #fff1da;
+    font: inherit;
+    cursor: pointer;
+  }
+  .glowExchange:disabled { border-color: transparent; background: transparent; opacity: 0.7; cursor: default; }
+  .glowSettlement { margin: 0 0 12px; color: #f2d69f; font-size: 14px; }
+  #failRewardSummary { margin: 0; }
   #hint {
     position: fixed; left: 50%; bottom: var(--hint-bottom);
     transform: translateX(-50%); color: var(--text);
@@ -357,7 +380,7 @@ window.CONFIG = {
     background: linear-gradient(90deg, transparent, #e7c68e, transparent);
   }
   .introEyebrow { margin: 0 0 22px; color: #e7c68e; font-size: 12px; letter-spacing: 0.42em; }
-  .introCard h1, .introCard h2, .introCard .introPrimary, #victoryLayer .introInstructions {
+  .introCard h1, .introCard h2, .introCard .introPrimary {
     font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
   }
   .introCard h1, .introCard h2 {
@@ -380,6 +403,38 @@ window.CONFIG = {
     outline: 2px solid #e7c68e;
     outline-offset: 3px;
   }
+  #victoryLayer .introCard {
+    width: min(560px, 100%);
+    padding: clamp(22px, 4vw, 38px) clamp(18px, 4vw, 36px);
+  }
+  #victoryLayer .introInstructions, #victoryLayer .glowSettlement {
+    margin: 12px auto 0;
+    max-width: 28em;
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  #victoryLayer .glowSettlement {
+    margin-top: 8px;
+    letter-spacing: 0.03em;
+  }
+  .victoryActions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .victoryActions .introPrimary {
+    box-sizing: border-box;
+    width: min(180px, 100%);
+    min-height: 46px;
+    padding: 8px 10px;
+    font-size: 15px;
+    line-height: 1.3;
+    letter-spacing: 0.035em;
+  }
+  .victoryActions button[hidden] { display: none; }
   #introPractice {
     width: min(290px, 100%);
     touch-action: none;
@@ -476,6 +531,18 @@ window.CONFIG = {
     #introCaptionText { font-size: 15px; line-height: 1.75; }
   }
 
+  #sceneStatus {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    padding: 24px;
+    color: #f0e9d8;
+    background: #2c273d;
+  }
+  #sceneStatus[hidden] { display: none; }
   #displayControls {
     position: fixed;
     top: 1rem;
@@ -517,6 +584,7 @@ window.CONFIG = {
 </script>
 </head>
 <body data-page-node-id="MCA95VNwyDxw8JHMt406JS">
+  <div id="sceneStatus" role="status">正在打开落叶堡的花园…</div>
   <div id="displayControls">
     <button id="fullscreenButton" type="button" aria-pressed="false">全屏</button>
     <button id="soundButton" type="button" aria-pressed="false">开启声音</button>
@@ -538,6 +606,7 @@ window.CONFIG = {
   <div id="failLayer" data-page-node-id="jqTKSEMoxaEqNVzumTurvU">
     <p id="failText" data-page-node-id="7cQlqAMui1oBmWZlsuOr8j"></p>
     <p id="failDetail" data-page-node-id="CCTjX1qhNJvEcctyr5yrg9"></p>
+    <p id="failRewardSummary" class="glowSettlement"></p>
     <button id="retryBtn" type="button" data-page-node-id="htE1om4HvpBO3ItnDeoBcC"></button>
   </div>
 
@@ -545,7 +614,11 @@ window.CONFIG = {
     <div class="introCard">
       <h2 id="victoryTitle">闯关成功</h2>
       <p class="introInstructions">你陪小刺猬走到了花园尽头。</p>
-      <button id="victoryReplay" class="introPrimary" type="button">再玩一次</button>
+      <p id="victoryRewardSummary" class="glowSettlement"></p>
+      <div class="victoryActions">
+        <button id="victoryExchange" class="introPrimary" type="button" hidden>用 3 枚换月光围巾</button>
+        <button id="victoryReplay" class="introPrimary" type="button">再玩一次</button>
+      </div>
     </div>
   </div>
 
@@ -558,7 +631,7 @@ window.CONFIG = {
     <div id="introInvite" class="introOverlay" role="dialog" aria-labelledby="introQuestion" hidden>
       <div class="introCard">
         <p class="introEyebrow" lang="en">THE GARDEN AWAITS</p>
-        <h1 id="introQuestion">你愿意陪小刺猬走出家门，一起点亮这座花园吗？</h1>
+        <h1 id="introQuestion">你愿意陪小刺猬从落叶堡出发，一起点亮这座花园吗？</h1>
         <div class="introDivider" aria-hidden="true"></div>
         <button id="introStart" class="introPrimary" type="button">陪她出发</button>
       </div>
@@ -567,7 +640,7 @@ window.CONFIG = {
       <div class="introCard">
         <p class="introEyebrow" lang="en">HOW TO PLAY</p>
         <h2 id="introTutorialTitle">按住蓄力，松手起跳</h2>
-        <p class="introInstructions">小刺猬在等你迈出第一步。按住鼠标左键，等指针移到色块再松手。绿色跳一格，紫色出现时可以跳两格。</p>
+        <p class="introInstructions">小刺猬正站在城堡门前，第一跳可以落在坡道尽头的花砖上。按住鼠标左键，等指针移到色块再松手。绿色跳一格，紫色出现时可以跳两格。</p>
         <button id="introPractice" type="button">按住这里试试</button>
         <div id="introPracticeMeter" aria-hidden="true"><span id="introPracticeNeedle"></span></div>
         <p id="introPracticeResult" role="status">落在灰色区会跳空。</p>
@@ -578,11 +651,30 @@ window.CONFIG = {
 
 <script type="module">
 import * as THREE from 'three';
+import { createOpeningRoom, prepareHedgehogSteps, stepHedgehog } from './opening-room.js';
+import { createGardenAtmosphere } from './garden-atmosphere.js';
+import { createGardenLighting, lightCastle } from './garden-lighting.js';
+import { GlowRewards, GlowHUD } from './rewards.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const C = window.CONFIG;
 const N = C.数值;
+const rewards = new GlowRewards({ rewardTiles: [C.亮灯格, C.开花格, C.总格数] });
+const glowHUD = new GlowHUD({ rewards, offsets: { top: 82, right: 24, bottom: 62 } }).mount(document.body);
+const failRewardSummary = document.getElementById('failRewardSummary');
+const victoryRewardSummary = document.getElementById('victoryRewardSummary');
+const victoryExchange = document.getElementById('victoryExchange');
+function updateRewardSummary() {
+  const summary = `本局获得 ${rewards.lastEarned} 枚微光 · 背包 ${rewards.balance} 枚`;
+  failRewardSummary.textContent = summary;
+  victoryRewardSummary.textContent = rewards.scarfOwned ? summary + ' · 已佩戴月光围巾' : summary;
+  victoryExchange.hidden = !rewards.canExchange;
+}
+rewards.addEventListener('change', updateRewardSummary);
+victoryExchange.addEventListener('click', () => {
+  if (rewards.exchangeScarf()) document.getElementById('victoryReplay').focus();
+});
 const SEG = C.分段;
 
 /* 界面回调占位，真正的实现集中在 setupMouseAndUI 里 */
@@ -598,16 +690,33 @@ let clearResult = () => {};
 // ============================================================
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(C.颜色.背景);
-scene.fog = new THREE.FogExp2(C.颜色.背景, C.雾密度);
+scene.fog = new THREE.FogExp2(0x75627f, C.雾密度);
 
-const ambientLight = new THREE.AmbientLight(C.颜色.环境光, C.环境光强度);
-scene.add(ambientLight);
-
-const keyLight = new THREE.DirectionalLight(C.颜色.暖光, C.主光强度);
+const gardenLighting = createGardenLighting(C.路线, C.路灯坐标);
+const ambientLight = new THREE.HemisphereLight(0xc1caff, 0xac7a92, C.环境光强度);
+const keyLight = new THREE.DirectionalLight(0xffdcab, C.主光强度);
 keyLight.position.set(C.主光位置.x, C.主光位置.y, C.主光位置.z);
-scene.add(keyLight);
+keyLight.target.position.set(-2.6, 0.7, 2.9);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.left = keyLight.shadow.camera.bottom = -8.5;
+keyLight.shadow.camera.right = keyLight.shadow.camera.top = 8.5;
+keyLight.shadow.camera.near = 0.5;
+keyLight.shadow.camera.far = 32;
+keyLight.shadow.camera.updateProjectionMatrix();
+keyLight.shadow.normalBias = 0.037;
+keyLight.shadow.bias = -0.0003;
+keyLight.shadow.autoUpdate = false;
+keyLight.shadow.needsUpdate = true;
+
+const moonRim = new THREE.DirectionalLight(0xa4b2ff, 1.02);
+moonRim.position.set(-9, 4.8, 7);
+moonRim.target.position.set(-2.6, 1.3, 2.5);
+scene.add(ambientLight, keyLight, keyLight.target, moonRim, moonRim.target);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, C.最大像素比));
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
@@ -617,123 +726,102 @@ const ground = new THREE.Mesh(
   new THREE.MeshStandardMaterial({ color: C.颜色.地面, roughness: C.材质粗糙度 })
 );
 ground.rotation.x = -Math.PI / N.二;
-ground.position.set(C.地面中心.x, C.地面高度, C.地面中心.z);
+ground.position.set(C.地面中心.x, C.地面高度 - 0.55, C.地面中心.z);
+gardenLighting.shadeTree(ground);
 scene.add(ground);
 
-// 城堡体块位于三段路线内侧，供玩家在转角时辨认自己绕到了哪一面。
-const castle = new THREE.Group();
-castle.position.set(1.7, C.地面高度, 5.65);
-scene.add(castle);
-const castleStone = new THREE.MeshStandardMaterial({ color: 0x81798e, roughness: 0.9 });
-const castleTrim = new THREE.MeshStandardMaterial({ color: 0xaaa0ad, roughness: 0.9 });
-const castleWindows = new THREE.MeshStandardMaterial({
-  color: 0xe2b27a, emissive: 0xdca46a, emissiveIntensity: 0.25, roughness: 0.9,
-});
+// 草地延伸到三边的跳墩外侧，与原本的城堡花坛连成一个花园。
+const gardenLawn = new THREE.Shape();
+gardenLawn.moveTo(-7.5, -4.65);
+gardenLawn.bezierCurveTo(-9.1, -4.55, -9.55, -2.45, -9.55, 0);
+gardenLawn.bezierCurveTo(-9.55, 3.8, -9.55, 7.2, -9.15, 9.3);
+gardenLawn.quadraticCurveTo(-8.65, 11.1, -6.35, 11.1);
+gardenLawn.bezierCurveTo(-3.4, 11.28, 0.4, 11.30, 2.5, 11);
+gardenLawn.quadraticCurveTo(4.45, 10.75, 4.55, 8.55);
+gardenLawn.bezierCurveTo(4.75, 5.9, 4.65, 2.55, 3.5, 0.0);
+gardenLawn.quadraticCurveTo(1.0, -5.05, -3.2, -4.8);
+gardenLawn.quadraticCurveTo(-5.85, -4.9, -7.5, -4.65);
+const turf = new THREE.MeshStandardMaterial({ color: 0x8b9c6c, roughness: 1 });
+turf.onBeforeCompile = (shader) => {
+  shader.vertexShader = 'varying vec2 lawnCoord;\n' + shader.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\nlawnCoord = position.xy;');
+  shader.fragmentShader = 'varying vec2 lawnCoord;\n' + shader.fragmentShader.replace('#include <color_fragment>', `
+    #include <color_fragment>
+    float mossPatch = sin(lawnCoord.x * 1.6 + sin(lawnCoord.y * 1.4)) * cos(lawnCoord.y * 1.4);
+    float grain = sin(lawnCoord.x * 119.0 + lawnCoord.y * 61.0) * cos(lawnCoord.y * 89.0);
+    diffuseColor.rgb *= 0.93 + mossPatch * 0.075 + grain * 0.012;
+  `);
+};
+const lawn = new THREE.Mesh(new THREE.ExtrudeGeometry(gardenLawn, {
+  depth: 0.37, bevelEnabled: true, bevelThickness: 0.055, bevelSize: 0.07, bevelSegments: 3, curveSegments: 20,
+}), [turf, new THREE.MeshStandardMaterial({ color: 0x766052, roughness: 1 })]);
+lawn.rotation.x = Math.PI / 2;
+lawn.position.y = -0.015;
+gardenLighting.shadeTree(lawn);
+scene.add(lawn);
 
-function addCastleBlock(size, position, material) {
-  const mesh = new THREE.Mesh(new RoundedBoxGeometry(...size, 2, 0.055), material);
-  mesh.position.set(...position);
-  castle.add(mesh);
+// 连续的小径从坡道连过转角，跳墩都坐在径面上。
+const pathPoints = C.路线.slice(1).map(({ x, z }) => new THREE.Vector3(x, 0.076, z));
+const pathStart = pathPoints[0];
+const towardRamp = pathStart.clone().sub(pathPoints[1]).normalize();
+pathPoints.unshift(pathStart.clone().addScaledVector(towardRamp, 0.35));
+const pathEnd = pathPoints[pathPoints.length - 1];
+const pathBeforeEnd = pathPoints[pathPoints.length - 2];
+pathPoints.push(pathEnd.clone().add(pathEnd.clone().sub(pathBeforeEnd).normalize().multiplyScalar(0.64)));
+const gardenWalk = new THREE.CatmullRomCurve3(pathPoints);
+const walkPositions = [];
+const walkIndices = [];
+const walkSteps = 180;
+for (let step = 0; step <= walkSteps; step += 1) {
+  const t = step / walkSteps;
+  const point = gardenWalk.getPointAt(t);
+  const tangent = gardenWalk.getTangentAt(t);
+  const width = 0.72 + 0.06 * Math.sin(t * 37);
+  walkPositions.push(
+    point.x - tangent.z * width, point.y, point.z + tangent.x * width,
+    point.x + tangent.z * width, point.y, point.z - tangent.x * width,
+  );
+  if (step === walkSteps) continue;
+  const edge = step * 2;
+  walkIndices.push(edge, edge + 1, edge + 2, edge + 1, edge + 3, edge + 2);
 }
+const gardenWalkGeometry = new THREE.BufferGeometry();
+gardenWalkGeometry.setAttribute('position', new THREE.Float32BufferAttribute(walkPositions, 3));
+gardenWalkGeometry.setIndex(walkIndices);
+gardenWalkGeometry.computeVertexNormals();
+const walkMesh = new THREE.Mesh(gardenWalkGeometry, new THREE.MeshStandardMaterial({
+  color: 0xa39581, roughness: 1, side: THREE.DoubleSide,
+}));
+gardenLighting.shadeTree(walkMesh);
+scene.add(walkMesh);
 
-addCastleBlock([4.3, 2.15, 2.3], [0, 1.075, 0], castleStone);
-addCastleBlock([4.4, 0.17, 2.4], [0, 2.18, 0], castleTrim);
-for (const x of [-1.82, 1.82]) {
-  addCastleBlock([0.95, 2.65, 1.0], [x, 1.325, 0], castleStone);
-  addCastleBlock([1.05, 0.18, 1.10], [x, 2.65, 0], castleTrim);
-  for (const z of [-0.38, 0.38]) {
-    addCastleBlock([0.31, 0.22, 0.25], [x, 2.82, z], castleTrim);
-  }
-}
-for (const x of [-1.25, 0, 1.25]) {
-  for (const z of [-1.17, 1.17]) {
-    addCastleBlock([0.28, 0.46, 0.11], [x, 1.42, z], castleWindows);
-  }
-}
-addCastleBlock([0.11, 0.46, 0.33], [2.31, 1.42, 0], castleWindows);
+const updateGardenAtmosphere = createGardenAtmosphere(scene, gardenWalk, gardenLighting);
 
-// 起点是朝花园敞开的室内布景，镜头所在的一侧留空。
+// 以模型正门外的叶纹拼花为第 1 格，把中央坡道转到通往前庭的方向。
 const entrance = new THREE.Group();
 entrance.position.set(C.路线[0].x, C.地面高度, C.路线[0].z);
 scene.add(entrance);
+const castleScale = 4.4;
+const forecourtMosaic = new THREE.Vector3(0, 0.0832, 0.20); // GLB 模型空间，单位米
+const doorstepTop = entrance.position.y + forecourtMosaic.y * castleScale;
+const castleHeading = Math.atan2(C.路线[1].x - C.路线[0].x, C.路线[1].z - C.路线[0].z);
+const modelLoader = new GLTFLoader();
+const openingRoom = createOpeningRoom(modelLoader);
+const castleReady = modelLoader.loadAsync('./assets/leafkeep-gardens.glb').then(({ scene: castle }) => {
+  castle.scale.setScalar(castleScale);
+  castle.rotation.y = castleHeading;
+  const porchOffset = forecourtMosaic.clone().setY(0).multiplyScalar(castleScale).applyQuaternion(castle.quaternion);
+  castle.position.copy(porchOffset).negate();
+  lightCastle(castle, gardenLighting);
+  entrance.add(castle);
+});
 
-function addRoomPiece(size, position, color, glow = 0) {
-  const piece = new THREE.Mesh(
-    new RoundedBoxGeometry(...size, 2, Math.min(0.06, ...size.map((value) => value / 3))),
-    new THREE.MeshStandardMaterial({
-      color, roughness: 0.86, emissive: glow ? color : 0, emissiveIntensity: glow,
-    })
-  );
-  piece.position.set(...position);
-  entrance.add(piece);
-  return piece;
-}
-
-const woodTones = [0x74636c, 0x7e6b71, 0x77656d, 0x827078];
-for (let board = 0; board < 10; board += 1) {
-  addRoomPiece([3.1, 0.07, 0.24], [-1.02, 0.028, -1.18 + board * 0.245], woodTones[board % woodTones.length]);
-}
-addRoomPiece([0.37, 0.09, 2.5], [0.64, 0.04, -0.08], 0x69484b);
-addRoomPiece([0.18, 2.65, 2.6], [-2.63, 1.32, -0.08], 0xc0afa7);
-addRoomPiece([2.56, 2.65, 0.18], [-1.22, 1.32, 1.31], 0xb6a5a3);
-addRoomPiece([2.56, 0.16, 0.12], [-1.22, 0.12, 1.18], 0x704f50);
-
-// 门框与侧墙分开，中央留出通往花园的完整门洞。
-addRoomPiece([0.24, 2.38, 0.22], [0.68, 1.24, 1.12], 0x754e48);
-addRoomPiece([0.26, 0.22, 2.44], [0.68, 2.43, -0.08], 0x754e48);
-addRoomPiece([0.4, 0.13, 2.58], [0.68, 2.57, -0.08], 0xaf7963);
-addRoomPiece([0.24, 2.38, 0.22], [0.68, 1.24, -1.28], 0x754e48);
-
-// 扇叶沿墙打开，门洞直接通向跳墩和花园。
-addRoomPiece([1.05, 2.25, 0.12], [0.04, 1.18, 1.12], 0x564457);
-addRoomPiece([0.74, 1.61, 0.045], [0.04, 1.28, 1.046], 0x69546a);
-addRoomPiece([0.075, 0.075, 0.075], [-0.33, 1.04, 1.00], 0xc49c61);
-addRoomPiece([0.17, 2.55, 0.17], [-2.15, 1.28, 1.05], 0x978585);
-
-// 暖光窗与窄窗台。
-addRoomPiece([1.13, 1.04, 0.15], [-1.17, 1.62, 1.07], 0x674847);
-addRoomPiece([0.88, 0.8, 0.06], [-1.17, 1.62, 0.98], 0xffc678, 0.62);
-addRoomPiece([0.075, 0.86, 0.075], [-1.17, 1.62, 0.93], 0x77514d);
-addRoomPiece([0.93, 0.07, 0.075], [-1.17, 1.62, 0.93], 0x77514d);
-addRoomPiece([1.23, 0.11, 0.3], [-1.17, 1.07, 0.98], 0x875e55);
-
-const windowLight = new THREE.PointLight(0xffbb78, 2.5, 3.4, 2);
-windowLight.position.set(-1.03, 1.37, 0.64);
-entrance.add(windowLight);
-
-// 窗光擦过木地板，在门槛附近散开。
-const spillCanvas = document.createElement('canvas');
-spillCanvas.width = spillCanvas.height = 64;
-const spillContext = spillCanvas.getContext('2d');
-const spillGradient = spillContext.createRadialGradient(32, 32, 1, 32, 32, 31);
-spillGradient.addColorStop(0, 'rgba(255, 188, 116, 0.44)');
-spillGradient.addColorStop(0.55, 'rgba(255, 179, 110, 0.24)');
-spillGradient.addColorStop(1, 'rgba(255, 179, 110, 0)');
-spillContext.fillStyle = spillGradient;
-spillContext.fillRect(0, 0, 64, 64);
-const spillTexture = new THREE.CanvasTexture(spillCanvas);
-spillTexture.colorSpace = THREE.SRGBColorSpace;
-const windowSpill = new THREE.Mesh(
-  new THREE.PlaneGeometry(2.42, 1.24),
-  new THREE.MeshBasicMaterial({ map: spillTexture, transparent: true, depthWrite: false })
-);
-windowSpill.rotation.x = -Math.PI / 2;
-windowSpill.position.set(-0.75, 0.069, 0.53);
-entrance.add(windowSpill);
-
-// 花园小径边缘的叶片和闭着的花苞，保留中央落点。
-for (const [x, z] of [[1.18, 0.89], [2.47, 1.04], [3.10, -1.26]]) {
-  for (const [offset, tilt] of [[-0.095, 0.52], [0.088, -0.56]]) {
-    const leaf = addRoomPiece([0.12, 0.27, 0.09], [x + offset, 0.135, z], 0x577365);
-    leaf.rotation.z = tilt;
-  }
-  addRoomPiece([0.13, 0.20, 0.13], [x, 0.27, z], 0xb27891);
-}
-
-// 室内摊开的画册，纸上的两幅画沿用同一条小路和花丛。
+// 画册摆在室内坐垫旁，与室外跳墩分别建模。
 const openBook = new THREE.Group();
-openBook.position.set(-0.76, 0.115, -0.42);
-entrance.add(openBook);
+const bookBesideCushion = new THREE.Vector3(-0.38, 0.094, 0.48);
+openBook.position.copy(bookBesideCushion);
+openBook.rotation.y = Math.PI;
+openingRoom.scene.add(openBook);
 const bookCover = new THREE.Mesh(
   new RoundedBoxGeometry(1.02, 0.065, 0.70, 2, 0.025),
   new THREE.MeshStandardMaterial({ color: 0x625270, roughness: 0.9 })
@@ -806,15 +894,20 @@ function sketchPage(showLamp) {
   return texture;
 }
 
+const illustratedPages = [];
 let loosePage;
 for (const [offset, showLamp] of [[-0.242, true], [0.242, false]]) {
   const page = new THREE.Mesh(
     new THREE.PlaneGeometry(0.47, 0.65, 8, 8),
-    new THREE.MeshBasicMaterial({ map: sketchPage(showLamp), side: THREE.DoubleSide })
+    new THREE.MeshStandardMaterial({
+      map: sketchPage(showLamp), roughness: 0.98, emissive: 0x54404a, emissiveIntensity: 0.20,
+      side: THREE.DoubleSide,
+    })
   );
   page.rotation.x = -Math.PI / 2;
   page.position.set(offset, 0.035, 0);
   openBook.add(page);
+  illustratedPages.push(page);
   if (!showLamp) loosePage = page;
 }
 
@@ -822,95 +915,506 @@ function setPageCurl(lift) {
   const positions = loosePage.geometry.attributes.position;
   for (let vertex = 0; vertex < positions.count; vertex += 1) {
     const edge = (positions.getX(vertex) + 0.235) / 0.47;
-    const corner = (positions.getY(vertex) + 0.325) / 0.65;
-    positions.setZ(vertex, lift * edge ** 3 * corner ** 2);
+    const corner = (0.325 - positions.getY(vertex)) / 0.65;
+    const base = loosePage.userData.pageSurface?.[vertex] ?? 0;
+    positions.setZ(vertex, base + lift * edge ** 3 * corner ** 2);
   }
   positions.needsUpdate = true;
 }
 
 // ============================================================
-// ② 十五格跳墩与路灯
+// ② 跳墩与路灯
 // ============================================================
 const platforms = C.路线.map((格) => ({
   pos: { x: 格.x, z: 格.z },
   shape: 格.型,
+  width: 格.尺寸 ?? C.墩子直径,
+  depth: 格.型 === '木片' ? C.木片深度 : 格.尺寸 ?? C.墩子直径,
+  top: 格.型 === '门槛' ? doorstepTop : 格.顶面 ?? C.墩子高度,
   color: C.颜色[格.型],
+  light: { value: 0 },
 }));
 
-const tileMaterial = new THREE.MeshStandardMaterial({
-  color: C.颜色.花砖,
-  roughness: C.材质粗糙度,
-  emissive: C.颜色.暖光,
-  emissiveIntensity: N.零,
-});
+const duskTileColor = new THREE.Color(0x352d40);
 
-// 按路线配置生成 15 个不同形状的扁墩
+// 按路线配置生成不同形状的扁墩
 platforms.forEach((p) => {
-  let geo;
-  if (p.shape === '坐垫') {
-    geo = new THREE.CylinderGeometry(C.墩子直径 / N.二, C.墩子直径 / N.二, C.墩子高度, C.圆柱分段);
-  } else if (p.shape === '速写本') {
-    geo = new THREE.BoxGeometry(C.墩子直径, C.墩子高度, C.速写本深度);
-  } else if (p.shape === '木片') {
-    geo = new THREE.BoxGeometry(C.墩子直径, C.墩子高度, C.木片深度);
-  } else {
-    geo = new THREE.BoxGeometry(C.墩子直径, C.墩子高度, C.墩子直径);
-  }
-  const mat = p.shape === '花砖'
-    ? tileMaterial
-    : new THREE.MeshStandardMaterial({ color: p.color, roughness: C.材质粗糙度 });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(p.pos.x, C.墩子高度 / N.二, p.pos.z);
+  if (p.shape === '门槛') return; // 起点表面由城堡自身的拼花提供。
+  const geo = new THREE.BoxGeometry(p.width, C.墩子高度, p.depth);
+  p.baseColor = new THREE.Color(p.color);
+  p.material = new THREE.MeshStandardMaterial({
+    color: duskTileColor,
+    emissive: p.baseColor,
+    emissiveIntensity: 0,
+    roughness: C.材质粗糙度,
+  });
+  const mesh = new THREE.Mesh(geo, p.material);
+  mesh.position.set(p.pos.x, p.top - C.墩子高度 / N.二, p.pos.z);
+  gardenLighting.shadeTree(mesh, p.light);
+  p.placeholder = mesh;
   scene.add(mesh);
 });
 
-// 路灯：细杆 + 灯球 + 初始强度为零的点光源
-const pole = new THREE.Mesh(
-  new THREE.CylinderGeometry(C.灯杆半径, C.灯杆半径, C.路灯高度, C.圆柱分段),
-  new THREE.MeshStandardMaterial({ color: C.颜色.暖光, roughness: C.材质粗糙度 })
-);
-pole.position.set(C.路灯坐标.x, C.路灯高度 / N.二, C.路灯坐标.z);
-scene.add(pole);
+function setPlatformLight(platform, amount) {
+  platform.light.value = amount;
+  if (platform.shape === '门槛') return;
+  platform.material.color.copy(duskTileColor).lerp(platform.baseColor, 0.18 + amount * 0.82);
+  platform.material.emissiveIntensity = amount * 0.34;
+  for (const { material, color } of platform.modelMaterials ?? []) {
+    material.color.copy(color).multiplyScalar(0.73 + 0.27 * amount);
+    material.emissiveIntensity = amount * 0.14;
+  }
+}
 
-const bulbMaterial = new THREE.MeshStandardMaterial({
-  color: C.颜色.灯球暗,
-  emissive: C.颜色.暖光,
-  emissiveIntensity: N.零,
+function fitPlatformModel(template, width, depth, height) {
+  const model = template.clone(true);
+  const bounds = new THREE.Box3().setFromObject(model, true);
+  const size = bounds.getSize(new THREE.Vector3());
+  if (Math.min(size.x, size.y, size.z) <= 0) throw new Error('跳墩模型尺寸无效');
+  const center = bounds.getCenter(new THREE.Vector3());
+  const scale = new THREE.Vector3(width / size.x, height / size.y, depth / size.z);
+  const holder = new THREE.Group();
+  holder.add(model);
+  holder.scale.copy(scale);
+  holder.position.set(-center.x * scale.x, -bounds.min.y * scale.y, -center.z * scale.z);
+  holder.updateMatrixWorld(true);
+  return holder;
+}
+
+function tagPlatformMaterials(platform, model) {
+  platform.modelMaterials = [];
+  model.traverse((object) => {
+    if (!object.isMesh) return;
+    const clone = (source) => {
+      const material = source.clone();
+      const color = material.color.clone();
+      material.emissive.set(0xb89968);
+      platform.modelMaterials.push({ material, color });
+      return material;
+    };
+    object.material = Array.isArray(object.material) ? object.material.map(clone) : clone(object.material);
+  });
+}
+
+const surfaceRay = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+function modelSurface(model, x = 0, z = 0) {
+  surfaceRay.ray.origin.set(x, 2, z);
+  return surfaceRay.intersectObject(model, true)[0]?.point.y;
+}
+
+function fitBookIllustrations(model) {
+  model.updateMatrixWorld(true);
+  for (const [index, page] of illustratedPages.entries()) {
+    page.scale.set(0.74, 0.72, 1);
+    page.position.x = index === 0 ? -0.266 : 0.266;
+    page.position.y = 0;
+    const points = page.geometry.attributes.position;
+    const surface = [];
+    for (let vertex = 0; vertex < points.count; vertex += 1) {
+      const x = page.position.x + points.getX(vertex) * page.scale.x;
+      const z = -points.getY(vertex) * page.scale.y;
+      const h = modelSurface(model, x, z);
+      surface.push((h ?? 0.032) + 0.004);
+      points.setZ(vertex, surface[vertex]);
+    }
+    page.userData.pageSurface = surface;
+    points.needsUpdate = true;
+    page.geometry.computeBoundingSphere();
+  }
+}
+
+const bookReady = modelLoader.loadAsync('./assets/sketchbook.glb').then(({ scene: source }) => {
+  const model = fitPlatformModel(source, 1.16, 0.84, 0.137);
+  fitBookIllustrations(model);
+  openBook.add(model);
+  bookCover.visible = false;
+}).catch((error) => {
+  console.warn('画册模型加载失败，显示备用画册。', error);
 });
-const bulb = new THREE.Mesh(
-  new THREE.SphereGeometry(C.灯球半径, C.球分段, C.球分段),
-  bulbMaterial
-);
-bulb.position.set(C.路灯坐标.x, C.路灯高度, C.路灯坐标.z);
-scene.add(bulb);
 
-const lampLight = new THREE.PointLight(
-  C.颜色.暖光, C.灯初始强度, C.灯光照射距离, C.灯光衰减
-);
-lampLight.position.copy(bulb.position);
-scene.add(lampLight);
+const tileModelAssets = [
+  { file: 'flower-tile', shape: '花砖' },
+  { file: 'stump', shape: '木片' },
+];
+const tileModelsReady = Promise.all(tileModelAssets.map(async ({ file, shape }) => {
+  try {
+    const { scene: source } = await modelLoader.loadAsync(`./assets/${file}.glb`);
+    for (const platform of platforms) {
+      if (platform.shape !== shape) continue;
+      const height = C.墩子高度;
+      const model = fitPlatformModel(source, platform.width, platform.depth, height);
+      const surface = modelSurface(model) ?? height;
+      // 判定还是原来的落脚高度，白框抬到材质凸起之上。
+      platform.frameTop = platform.top + height - surface;
+      tagPlatformMaterials(platform, model);
+      gardenLighting.shadeTree(model, platform.light);
+      model.position.x += platform.pos.x;
+      model.position.y += platform.top - surface;
+      model.position.z += platform.pos.z;
+      scene.add(model);
+      platform.placeholder.visible = false;
+    }
+  } catch (error) {
+    console.warn(`跳墩素材 ${file} 加载失败，保留原布景。`, error);
+  }
+}));
+
+// 圆鼓鼓的粘土星星，正反两面都向外拱起。
+const glowStarShape = new THREE.Shape();
+const glowStarCorners = Array.from({ length: 10 }, (_, index) => {
+  const angle = Math.PI / 2 + index * Math.PI / 5;
+  const radius = index % 2 ? 0.091 : 0.164;
+  return new THREE.Vector2(Math.cos(angle) * radius, Math.sin(angle) * radius);
+});
+glowStarCorners.forEach((corner, index) => {
+  const before = glowStarCorners[(index + 9) % 10];
+  const after = glowStarCorners[(index + 1) % 10];
+  const incoming = corner.clone().lerp(before, 0.22);
+  const outgoing = corner.clone().lerp(after, 0.22);
+  if (index === 0) glowStarShape.moveTo(incoming.x, incoming.y);
+  else glowStarShape.lineTo(incoming.x, incoming.y);
+  glowStarShape.quadraticCurveTo(corner.x, corner.y, outgoing.x, outgoing.y);
+});
+glowStarShape.closePath();
+
+function createPuffedStarGeometry(outline) {
+  const positions = [];
+  const colors = [];
+  const indices = [];
+  const rings = 20;
+  const depth = 0.108;
+  const honey = new THREE.Color(0xe8a15e);
+  const cream = new THREE.Color(0xffe4a3);
+  const shade = new THREE.Color();
+  function vertex(x, y, z) {
+    positions.push(x, y, z * depth);
+    shade.copy(honey).lerp(cream, 0.22 + 0.55 * Math.abs(z) + 0.19 * (0.5 + y / 0.35));
+    colors.push(shade.r, shade.g, shade.b);
+  }
+
+  vertex(0, 0, 1);
+  for (let ring = 1; ring < rings; ring += 1) {
+    const angle = ring * Math.PI / rings;
+    const radius = Math.sin(angle) ** 0.88;
+    for (const point of outline) vertex(point.x * radius, point.y * radius, Math.cos(angle));
+  }
+  const back = positions.length / 3;
+  vertex(0, 0, -1);
+
+  const count = outline.length;
+  for (let edge = 0; edge < count; edge += 1) {
+    const next = (edge + 1) % count;
+    indices.push(0, 1 + edge, 1 + next);
+    for (let ring = 0; ring < rings - 2; ring += 1) {
+      const a = 1 + ring * count + edge;
+      const b = 1 + ring * count + next;
+      indices.push(a, a + count, b + count, a, b + count, b);
+    }
+    indices.push(back - count + edge, back, back - count + next);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+const glowStarOutline = glowStarShape.getPoints(6);
+glowStarOutline.pop(); // 闭合点与首点重合，网格索引会自动绕回。
+const glowStarMesh = createPuffedStarGeometry(glowStarOutline);
+const glowStarShell = new THREE.MeshStandardMaterial({
+  vertexColors: true, emissive: 0xffbc57, emissiveIntensity: 0.36, roughness: 0.51,
+});
+const glowFaceDot = new THREE.SphereGeometry(1, 10, 8);
+const glowEye = new THREE.MeshBasicMaterial({ color: 0x643a43 });
+const glowBlush = new THREE.MeshBasicMaterial({ color: 0xe99386 });
+const glowSmile = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(
+  new THREE.Vector3(-0.012, -0.023, 0.108),
+  new THREE.Vector3(0, -0.038, 0.108),
+  new THREE.Vector3(0.012, -0.023, 0.108)
+), 8, 0.003, 6);
+const glowHaloCanvas = document.createElement('canvas');
+glowHaloCanvas.width = glowHaloCanvas.height = 64;
+const glowHaloContext = glowHaloCanvas.getContext('2d');
+const glowHaloGradient = glowHaloContext.createRadialGradient(32, 32, 1, 32, 32, 31);
+glowHaloGradient.addColorStop(0, 'rgba(255, 221, 136, 0.85)');
+glowHaloGradient.addColorStop(0.48, 'rgba(255, 187, 79, 0.46)');
+glowHaloGradient.addColorStop(1, 'rgba(255, 167, 61, 0)');
+glowHaloContext.fillStyle = glowHaloGradient;
+glowHaloContext.fillRect(0, 0, 64, 64);
+const glowHaloTexture = new THREE.CanvasTexture(glowHaloCanvas);
+glowHaloTexture.colorSpace = THREE.SRGBColorSpace;
+const glowStarY = C.墩子高度 + 0.64;
+const glowStars = new Map(Array.from(rewards.rewardTiles, (grid) => {
+  const { x, z } = platforms[grid - 1].pos;
+  const model = new THREE.Group();
+  model.position.set(x, glowStarY, z);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowHaloTexture, blending: THREE.AdditiveBlending,
+    depthWrite: false, toneMapped: false, opacity: 0.34,
+  }));
+  halo.position.z = -0.085;
+  halo.scale.set(0.62, 0.62, 1);
+  model.add(halo);
+  model.add(new THREE.Mesh(glowStarMesh, glowStarShell));
+  for (const side of [-1, 1]) {
+    const eye = new THREE.Mesh(glowFaceDot, glowEye);
+    eye.position.set(side * 0.036, 0.009, 0.106);
+    eye.scale.set(0.0075, 0.010, 0.005);
+    model.add(eye);
+    const cheek = new THREE.Mesh(glowFaceDot, glowBlush);
+    cheek.position.set(side * 0.055, -0.018, 0.100);
+    cheek.scale.set(0.013, 0.006, 0.003);
+    model.add(cheek);
+  }
+  model.add(new THREE.Mesh(glowSmile, glowEye));
+  scene.add(model);
+  return [grid, { model, halo }];
+}));
+
+function resetGlowStars() {
+  for (const star of glowStars.values()) {
+    star.collectedAt = undefined;
+    star.model.visible = true;
+    star.model.position.y = glowStarY;
+    star.model.scale.setScalar(1);
+    star.halo.material.opacity = 0.34;
+  }
+}
+
+function updateGlowStars(now) {
+  for (const [grid, star] of glowStars) {
+    const { model, halo } = star;
+    if (!model.visible) continue;
+    model.quaternion.copy(camera.quaternion);
+    model.rotateY(0.62 + 0.29 * Math.sin(now * 0.0022 + grid));
+    model.rotateX(-0.16 + 0.14 * Math.cos(now * 0.0022 + grid));
+    model.rotateZ(0.12 * Math.sin(now * 0.0022 + grid));
+    if (star.collectedAt === undefined) {
+      model.position.y = glowStarY + Math.sin(now * 0.003 + grid) * 0.055;
+      halo.material.opacity = 0.34 + 0.08 * Math.sin(now * 0.0022 + grid);
+      continue;
+    }
+    const t = THREE.MathUtils.clamp((now - star.collectedAt) / 520, 0, 1);
+    const ease = smoothstep(t);
+    model.position.y = glowStarY + ease * 0.42;
+    model.scale.setScalar(1 + 0.24 * Math.sin(t * Math.PI) - ease);
+    halo.material.opacity = 0.46 * (1 - ease);
+    if (t === 1) model.visible = false;
+  }
+}
+
+// 第二个拐角的出口两侧种花，花苞在触发前保持合拢。
+const flowerBed = new THREE.Group();
+const bloomStop = platforms[C.开花格 - 1].pos;
+const bloomExit = platforms[C.开花格].pos;
+const bloomInward = new THREE.Vector3(bloomExit.x - bloomStop.x, 0, bloomExit.z - bloomStop.z).normalize();
+flowerBed.position.set(bloomStop.x, C.地面高度 + 0.04, bloomStop.z);
+flowerBed.position.addScaledVector(bloomInward, 0.85);
+flowerBed.rotation.y = Math.atan2(bloomExit.x - bloomStop.x, bloomExit.z - bloomStop.z);
+scene.add(flowerBed);
+const flowerBudMaterial = new THREE.MeshStandardMaterial({ color: 0x68556e, roughness: 0.85 });
+const flowerStemMaterial = new THREE.MeshStandardMaterial({ color: 0x48644f, roughness: 0.88 });
+const flowerHeartMaterial = new THREE.MeshStandardMaterial({
+  color: 0xffcd80, emissive: 0xffab65, emissiveIntensity: 0.32, roughness: 0.78,
+});
+const petalMaterials = [0xe79aa8, 0xbca5ee, 0xffcfad].map((color) =>
+  new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.28, roughness: 0.84 }));
+const stemGeometry = new THREE.CylinderGeometry(0.022, 0.032, 0.26, 9);
+const budGeometry = new THREE.SphereGeometry(0.085, 12, 8);
+const petalGeometry = new THREE.SphereGeometry(1, 12, 8);
+const flowers = Array.from({ length: 14 }, (_, index) => {
+  const plant = new THREE.Group();
+  plant.position.set((index % 2 ? 1 : -1) * (1.05 + (index % 3) * 0.14), 0, Math.floor(index / 2) * 0.48 - 1.42);
+  plant.scale.setScalar(0.88 + index % 4 * 0.10);
+  flowerBed.add(plant);
+  const stem = new THREE.Mesh(stemGeometry, flowerStemMaterial);
+  stem.position.y = 0.13;
+  plant.add(stem);
+  const bud = new THREE.Mesh(budGeometry, flowerBudMaterial);
+  bud.position.y = 0.28;
+  bud.scale.set(0.80, 1.20, 0.80);
+  plant.add(bud);
+  const bloom = new THREE.Group();
+  bloom.position.y = 0.285;
+  plant.add(bloom);
+  for (let petalIndex = 0; petalIndex < 5; petalIndex += 1) {
+    const angle = petalIndex / 5 * Math.PI * 2;
+    const petal = new THREE.Mesh(petalGeometry, petalMaterials[index % petalMaterials.length]);
+    petal.scale.set(0.12, 0.037, 0.065);
+    petal.position.set(Math.cos(angle) * 0.111, 0, Math.sin(angle) * 0.111);
+    petal.rotation.y = -angle;
+    bloom.add(petal);
+  }
+  const heart = new THREE.Mesh(budGeometry, flowerHeartMaterial);
+  heart.scale.set(0.75, 0.48, 0.75);
+  heart.position.y = 0.032;
+  bloom.add(heart);
+  return { bud, bloom };
+});
+
+function setBloomAmount(flower, amount) {
+  flower.bud.visible = amount < 0.9;
+  flower.bud.scale.set(0.8 - amount * 0.3, 1.2 - amount * 0.7, 0.8 - amount * 0.3);
+  flower.bloom.visible = amount > 0;
+  flower.bloom.scale.set(0.15 + amount * 0.85, 0.55 + amount * 0.45, 0.15 + amount * 0.85);
+}
+
+// 花瓣灯罩下的灯芯有独立的发光贴图，光晕跟随模型里的灯芯定位点。
+const lampHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: createLampHalo(), color: 0xffc579, blending: THREE.AdditiveBlending,
+  depthWrite: false, opacity: 0, transparent: true, fog: false,
+}));
+lampHalo.scale.setScalar(0.88);
+let lanternMaterial;
+const lanternReady = modelLoader.loadAsync('./assets/flower-lantern.glb').then(({ scene: lantern }) => {
+  const bounds = new THREE.Box3().setFromObject(lantern);
+  const scale = C.路灯高度 / (bounds.max.y - bounds.min.y);
+  lantern.scale.setScalar(scale);
+  lantern.rotation.y = -Math.PI / 4;
+  lantern.position.set(C.路灯坐标.x, 0.04 - bounds.min.y * scale, C.路灯坐标.z);
+  const fixture = lantern.getObjectByName('FlowerLantern');
+  fixture.castShadow = true;
+  lanternMaterial = fixture.material;
+  lanternMaterial.emissiveIntensity = 0;
+  gardenLighting.shadeTree(lantern);
+  lantern.getObjectByName('LanternGlow').add(lampHalo);
+  scene.add(lantern);
+});
+
+function createLampHalo() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  const bloom = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  bloom.addColorStop(0, 'rgba(255,255,255,0.92)');
+  bloom.addColorStop(0.28, 'rgba(255,255,255,0.38)');
+  bloom.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = bloom;
+  ctx.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(canvas);
+}
 
 // ============================================================
 // ③ 角色
 // ============================================================
 const character = new THREE.Group();
+character.rotation.order = 'YXZ';
 scene.add(character);
 
-const hedgehogLoader = new GLTFLoader();
-hedgehogLoader.load('./assets/hedgehog.glb', ({ scene: hedgehog }) => {
+const moonScarf = new THREE.Group();
+const scarfFabric = new THREE.MeshStandardMaterial({
+  color: 0xd59a8d, roughness: 0.96,
+});
+const scarfSeam = new THREE.MeshStandardMaterial({
+  color: 0xf0c8ae, roughness: 0.93,
+});
+
+// 围巾贴合刺猬模型的轮廓，在下巴处自然垂低。
+const scarfRadii = [0.235, 0.266, 0.255, 0.229, 0.245, 0.260, 0.279, 0.286, 0.294];
+const scarfSegments = 64;
+const scarfRows = 8;
+const scarfPositions = [];
+const scarfIndices = [];
+const scarfColors = [];
+const scarfHem = [];
+const scarfDark = new THREE.Color(0xa96f75);
+const scarfLight = new THREE.Color(0xeab09b);
+const scarfColor = new THREE.Color();
+for (let step = 0; step <= scarfSegments; step += 1) {
+  const angle = step / scarfSegments * Math.PI * 2;
+  const sample = Math.min(step, scarfSegments - step) / scarfSegments * 16;
+  const lower = Math.floor(sample);
+  const radius = THREE.MathUtils.lerp(scarfRadii[lower], scarfRadii[Math.min(lower + 1, 8)], sample - lower);
+  const front = Math.max(0, Math.cos(angle));
+  const collarY = 0.226 - 0.022 * front ** 3 + 0.005 * Math.sin(angle * 3);
+  for (let row = 0; row <= scarfRows; row += 1) {
+    const v = row / scarfRows;
+    const fold = Math.sin(v * Math.PI) * 0.011 + Math.sin(v * Math.PI * 2 + angle) * 0.0035;
+    const r = radius + fold;
+    const y = collarY + (v - 0.5) * (0.053 + 0.013 * front);
+    const x = Math.sin(angle) * r;
+    const z = 0.017 + Math.cos(angle) * r;
+    scarfPositions.push(x, y, z);
+    scarfColor.copy(scarfDark).lerp(scarfLight, 0.22 + 0.60 * Math.sin(v * Math.PI * 0.85));
+    scarfColors.push(scarfColor.r, scarfColor.g, scarfColor.b);
+    if (row === scarfRows - 1 && step < scarfSegments) {
+      scarfHem.push(new THREE.Vector3(x, y, z));
+    }
+    if (step < scarfSegments && row < scarfRows) {
+      const index = step * (scarfRows + 1) + row;
+      const next = index + scarfRows + 1;
+      scarfIndices.push(index, next, index + 1, index + 1, next, next + 1);
+    }
+  }
+}
+const scarfBand = new THREE.BufferGeometry();
+scarfBand.setAttribute('position', new THREE.Float32BufferAttribute(scarfPositions, 3));
+scarfBand.setAttribute('color', new THREE.Float32BufferAttribute(scarfColors, 3));
+scarfBand.setIndex(scarfIndices);
+scarfBand.computeVertexNormals();
+moonScarf.add(new THREE.Mesh(scarfBand, new THREE.MeshStandardMaterial({
+  vertexColors: true, side: THREE.DoubleSide, roughness: 0.96,
+})));
+moonScarf.add(new THREE.Mesh(
+  new THREE.TubeGeometry(new THREE.CatmullRomCurve3(scarfHem, true), 64, 0.003, 5, true),
+  scarfSeam,
+));
+
+const scarfKnot = new THREE.Group();
+scarfKnot.position.set(0.142, 0.204, 0.233);
+scarfKnot.rotation.y = 0.53;
+moonScarf.add(scarfKnot);
+for (const [x, y, z, length, tilt] of [[0.026, -0.062, 0.013, 0.128, 0.27], [-0.032, -0.046, 0, 0.096, -0.38]]) {
+  const tail = new THREE.Mesh(new RoundedBoxGeometry(0.063, length, 0.014, 2, 0.005), scarfFabric);
+  tail.position.set(x, y, z);
+  tail.rotation.z = tilt;
+  scarfKnot.add(tail);
+}
+const knot = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), scarfFabric);
+knot.scale.set(0.039, 0.028, 0.019);
+knot.position.z = 0.014;
+scarfKnot.add(knot);
+
+const stitchedMoon = new THREE.Shape();
+stitchedMoon.moveTo(0.005, 0.019);
+stitchedMoon.quadraticCurveTo(-0.022, 0.013, -0.016, -0.008);
+stitchedMoon.quadraticCurveTo(-0.009, -0.027, 0.014, -0.010);
+stitchedMoon.quadraticCurveTo(-0.006, -0.012, -0.003, 0.005);
+stitchedMoon.quadraticCurveTo(-0.002, 0.012, 0.005, 0.019);
+const moonStitch = new THREE.Mesh(new THREE.ShapeGeometry(stitchedMoon, 8),
+  new THREE.MeshBasicMaterial({ color: 0xffe2a9, side: THREE.DoubleSide }));
+moonStitch.position.set(0.037, -0.074, 0.021);
+moonStitch.rotation.z = 0.27;
+scarfKnot.add(moonStitch);
+moonScarf.visible = rewards.scarfOwned;
+rewards.addEventListener('change', () => { moonScarf.visible = rewards.scarfOwned; });
+
+let outdoorFeet;
+let indoorFeet;
+const hedgehogReady = modelLoader.loadAsync('./assets/hedgehog.glb').then(({ scene: hedgehog }) => {
   const bounds = new THREE.Box3().setFromObject(hedgehog);
   const size = bounds.getSize(new THREE.Vector3());
   if (size.y <= 0) {
-    console.error('刺猬模型高度无效，无法显示。');
-    return;
+    throw new Error('刺猬模型高度无效');
   }
   const center = bounds.getCenter(new THREE.Vector3());
   const scale = C.角色身高 / size.y;
   hedgehog.scale.setScalar(scale);
   hedgehog.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
-  character.add(hedgehog);
-}, undefined, (error) => {
-  console.error('刺猬模型加载失败：', error);
+  outdoorFeet = prepareHedgehogSteps(hedgehog);
+  const indoorHedgehog = hedgehog.clone();
+  indoorHedgehog.traverse((object) => {
+    if (object.morphTargetInfluences) indoorFeet = object;
+  });
+  const indoorScarf = moonScarf.clone();
+  rewards.addEventListener('change', () => { indoorScarf.visible = rewards.scarfOwned; });
+  openingRoom.pose.add(indoorHedgehog, indoorScarf);
+  outdoorFeet.material = outdoorFeet.material.clone();
+  outdoorFeet.material.emissive.set(0x504144);
+  outdoorFeet.material.emissiveMap = outdoorFeet.material.map;
+  character.add(hedgehog, moonScarf);
 });
 
 // ============================================================
@@ -926,19 +1430,21 @@ const cameraLookOffset = new THREE.Vector3(...C.相机注视偏移);
 const cameraUp = new THREE.Vector3(0, 1, 0);
 // 每个机位至少构图三格，首尾重叠，保留蓄力时的可跳落点。
 const cameraFrames = [
-  { first: 0, last: 3, through: 1, offsetX: -1.12 },
-  { first: 2, last: 5, through: 4 },
-  { first: 5, last: 8, through: 6 },
-  { first: 7, last: 10, through: 9 },
-  { first: 10, last: 13, through: 11 },
-  { first: 12, last: 14, through: 14 },
-].map(({ first, last, through, offsetX = 0 }) => {
+  { first: 0, last: 4, through: 3, lift: 0.31, orbit: -0.62 },
+  { first: 3, last: 6, through: 4, headingFirst: 4 },
+  { first: 5, last: 8, through: 7 },
+  { first: 8, last: 11, through: 9 },
+  { first: 10, last: 13, through: 12 },
+  { first: 13, last: 16, through: 14 },
+  { first: 15, last: 17, through: 17 },
+].map(({ first, last, through, headingFirst = first, offsetX = 0, lift = 0, orbit = 0 }) => {
   const from = platforms[first].pos;
   const to = platforms[last].pos;
+  const heading = platforms[headingFirst].pos;
   return {
     through,
-    anchor: new THREE.Vector3((from.x + to.x) / 2 + offsetX, C.墩子高度, (from.z + to.z) / 2),
-    angle: Math.atan2(from.z - to.z, to.x - from.x),
+    anchor: new THREE.Vector3((from.x + to.x) / 2 + offsetX, C.墩子高度 + lift, (from.z + to.z) / 2),
+    angle: Math.atan2(heading.z - to.z, to.x - heading.x) + orbit,
   };
 });
 const cameraStartAnchor = new THREE.Vector3();
@@ -947,6 +1453,35 @@ let cameraAngle = cameraFrame.angle;
 let cameraStartAngle = cameraAngle;
 let cameraTransition = 1;
 let lastCameraUpdate = null;
+const finaleEye = new THREE.Vector3(-13.8, 19.0, 16.4);
+const finaleTarget = new THREE.Vector3(-2.45, 0.35, 3.0);
+const finaleStartEye = new THREE.Vector3();
+const finaleStartTarget = new THREE.Vector3();
+let finaleStartedAt;
+let finaleStartFov;
+let finaleCardShown = false;
+
+function startFinale(now) {
+  finaleStartedAt = now;
+  finaleStartEye.copy(camera.position);
+  finaleStartTarget.copy(cameraTarget);
+  finaleStartFov = camera.fov;
+}
+
+function updateFinaleCamera(now) {
+  const elapsed = (now - finaleStartedAt) / 1000;
+  const t = smoothstep(Math.min(1, elapsed / 2.25));
+  camera.position.copy(finaleStartEye).lerp(finaleEye, t);
+  cameraTarget.copy(finaleStartTarget).lerp(finaleTarget, t);
+  setCameraFieldOfView(THREE.MathUtils.lerp(finaleStartFov, 48, t));
+  camera.lookAt(cameraTarget);
+  if (elapsed >= 4.25 && !finaleCardShown) {
+    finaleCardShown = true;
+    victoryLayer.hidden = false;
+    playVictorySound();
+    victoryReplay.focus();
+  }
+}
 
 function getGameplayFieldOfView() {
   const depth = cameraOffset.distanceTo(cameraLookOffset);
@@ -992,7 +1527,7 @@ function updateCamera(now, immediate = false) {
 }
 
 // 开场最后一镜与起点的分段机位共用同一个构图。
-const introDuration = 40;
+const introDuration = 45;
 const openingFrame = cameraFrames[0];
 const openingAnchor = openingFrame.anchor.clone().sub(entrance.position);
 const gameplayStartEye = cameraOffset.clone().applyAxisAngle(cameraUp, openingFrame.angle).add(openingAnchor).toArray();
@@ -1004,45 +1539,86 @@ const introCaptions = [
   { at: 15.2, until: 21, text: "这本画册也一直搁在门边。我都有点记不清，上一次沿着那条小路往前走，是什么时候了。" },
   { at: 21.8, until: 31, text: "今天我又坐了一会儿。天已经暗下来了，那盏小灯还没亮。" },
   { at: 26, until: 31, text: "要是能再看见它亮起来……我想，我会很高兴的。" },
-  { at: 32, until: 41, text: "花园看起来有点远。不过，跳到我的画册上……这一步，我想试试。" },
+  { at: 31.4, until: 36.0, text: "门外的小路看起来有点远。不过，先跳到第一块花砖上……这一步，我想试试。" },
 ];
+// The interior doorway looks into the live garden along the same world axis as the gameplay ramp.
+const doorwayViewStart = 31;
+const doorwayExit = 36.3;
+const outdoorShotStart = 37.5;
+const doorSillHeight = doorstepTop + 0.052;
+const roomOrigin = entrance.position.clone().add(new THREE.Vector3(-1.57, doorSillHeight - 0.071, 0.08));
+const doorwayClip = new THREE.Plane(new THREE.Vector3(1, 0, 0), -(entrance.position.x - 0.21));
+const doorwayClipping = [doorwayClip];
+const doorwayOpening = new THREE.Shape();
+doorwayOpening.moveTo(-0.365, 0);
+doorwayOpening.lineTo(0.365, 0);
+doorwayOpening.lineTo(0.365, 0.60);
+doorwayOpening.bezierCurveTo(0.365, 0.84, 0.18, 0.962, 0, 0.998);
+doorwayOpening.bezierCurveTo(-0.18, 0.962, -0.365, 0.84, -0.365, 0.60);
+doorwayOpening.closePath();
+const doorRecess = new THREE.Mesh(
+  new THREE.ShapeGeometry(doorwayOpening, 16),
+  new THREE.MeshBasicMaterial({ color: 0x30232d })
+);
+doorRecess.rotation.y = Math.PI / 2;
+doorRecess.position.set(roomOrigin.x + 0.749, doorSillHeight + 0.018, entrance.position.z);
+scene.add(doorRecess);
+const gardenViewCamera = new THREE.PerspectiveCamera();
+const doorstepBridge = new THREE.Mesh(
+  new RoundedBoxGeometry(0.74, 0.071, 1.00, 2, 0.022),
+  new THREE.MeshStandardMaterial({ color: 0xb89b81, roughness: 0.95 })
+);
+doorstepBridge.position.set(1.04, 0.035, -0.08);
+doorstepBridge.visible = false;
+openingRoom.scene.add(doorstepBridge);
+const exitEye = [1.58, 0.98, -0.77];
+const exitTarget = [1.10, 0.37, -0.02];
+const gameplayEyeInRoom = new THREE.Vector3(...gameplayStartEye).add(entrance.position).sub(roomOrigin).toArray();
+const gameplayTargetInRoom = new THREE.Vector3(...gameplayStartTarget).add(entrance.position).sub(roomOrigin).toArray();
+
 const introShots = [
   {
-    start: 0, end: 13,
-    // 从窗灯缓缓下移，让画册先在室内环境里出现。
-    from: { eye: [-1.76, 1.55, -0.39], target: [-1.17, 1.62, 0.98] },
-    to: { eye: [-1.36, 1.43, -0.98], target: [-0.78, 0.26, -0.36] },
+    start: 0, end: 7.5, fov: 45,
+    from: { eye: [-0.64, 1.66, -0.66], target: [-1.15, 1.58, 1.02] },
+    to: { eye: [-0.49, 1.61, -0.54], target: [-1.09, 1.45, 0.97] },
   },
   {
-    start: 13, end: 24,
-    // 切入双页特写，镜头从书的下缘俯拍。
-    from: { eye: [-0.76, 1.40, -0.81], target: [-0.76, 0.15, -0.42] },
-    to: { eye: [-0.73, 1.28, -0.76], target: [-0.75, 0.15, -0.42] },
+    start: 7.5, end: 14, fov: 45,
+    // 沿窗灯的光线缓缓向下，到摊开在地上的画册。
+    from: { eye: [-0.49, 1.61, -0.54], target: [-1.09, 1.45, 0.97] },
+    to: { eye: [-0.18, 1.42, -0.56], target: [-0.41, 0.17, 0.42] },
   },
   {
-    start: 24, end: 32,
-    // 切回刺猬的视线高度，软垫和门框留在同一画面。
-    from: { eye: [0.35, 0.88, -1.92], target: [0.08, 0.48, 0.04] },
-    to: { eye: [0.50, 1.02, -2.12], target: [0.24, 0.50, 0.12] },
+    start: 14, end: 22, fov: 45,
+    from: { eye: [-0.18, 1.42, -0.56], target: [-0.41, 0.17, 0.42] },
+    to: { eye: [-0.30, 1.24, -0.39], target: [-0.49, 0.15, 0.41] },
   },
   {
-    start: 32, end: 38,
-    // 从室内看向门外，机位沿门洞中线轻推。
-    from: { eye: [-2.22, 1.64, -0.36], target: [1.36, 1.56, 0.06] },
-    to: { eye: [-2.02, 1.60, -0.29], target: [1.68, 1.56, 0.04] },
+    start: 22, end: 31, fov: 44,
+    from: { eye: [0.20, 0.81, -0.89], target: [-0.99, 0.44, 0.20] },
+    to: { eye: [0.06, 0.75, -0.73], target: [-1.03, 0.46, 0.18] },
   },
   {
-    start: 38, end: introDuration,
-    // 切到实际操作机位，让玩家看清第一跳的落点。
-    from: { eye: gameplayStartEye, target: gameplayStartTarget },
-    to: { eye: gameplayStartEye, target: gameplayStartTarget },
+    start: doorwayViewStart, end: 34, fov: 49,
+    from: { eye: [-2.23, 0.93, -0.86], target: [0.80, 0.61, 0.00] },
+    to: { eye: [-1.92, 0.91, -0.70], target: [0.95, 0.47, 0.02] },
+  },
+  {
+    start: 34, end: outdoorShotStart, fov: 49,
+    from: { eye: [-1.92, 0.91, -0.70], target: [0.95, 0.47, 0.02] },
+    to: { eye: exitEye, target: exitTarget },
+  },
+  {
+    start: outdoorShotStart, end: introDuration,
+    from: { eye: exitEye, target: exitTarget },
+    to: { eye: gameplayEyeInRoom, target: gameplayTargetInRoom },
   },
 ].map(({ from, to, ...shot }) => ({
   ...shot,
-  fromEye: new THREE.Vector3(...from.eye).add(entrance.position),
-  toEye: new THREE.Vector3(...to.eye).add(entrance.position),
-  fromTarget: new THREE.Vector3(...from.target).add(entrance.position),
-  toTarget: new THREE.Vector3(...to.target).add(entrance.position),
+  fromEye: new THREE.Vector3(...from.eye),
+  toEye: new THREE.Vector3(...to.eye),
+  fromTarget: new THREE.Vector3(...from.target),
+  toTarget: new THREE.Vector3(...to.target),
 }));
 const introCaption = document.getElementById('introCaption');
 const introCaptionText = document.getElementById('introCaptionText');
@@ -1059,6 +1635,8 @@ const replayIntroButton = document.getElementById('replayIntroButton');
 const introAim = new THREE.Vector3();
 let introActive = true;
 let introStartedAt;
+let showOpeningRoom = false;
+let showGardenThroughDoor = false;
 let introReady = false;
 try {
   introActive = new URLSearchParams(location.search).get('intro') === '1'
@@ -1116,6 +1694,10 @@ introEnterGame.addEventListener('click', () => {
   } catch {
     // 存储不可用时仍交回操作。
   }
+  stepHedgehog(outdoorFeet, 0, 0);
+  character.position.set(platforms[0].pos.x, platforms[0].top, platforms[0].pos.z);
+  faceLandingTile(platforms[1]);
+  character.rotation.set(targetPitch, targetYaw, 0);
   updateCamera(performance.now(), true);
   enableGameAudio();
 });
@@ -1169,10 +1751,20 @@ function updateIntroCamera(now) {
   introStartedAt ??= now;
   const elapsed = introReady ? introDuration : Math.min((now - introStartedAt) / 1000, introDuration);
   const shot = introShots.find(({ end }) => elapsed < end) ?? introShots[introShots.length - 1];
-  setCameraFieldOfView(shot.end === introDuration ? getGameplayFieldOfView() : C.开场视野角);
+  showOpeningRoom = elapsed < outdoorShotStart;
+  showGardenThroughDoor = elapsed >= doorwayViewStart && showOpeningRoom;
+  doorstepBridge.visible = showGardenThroughDoor;
+  // 室内与室外共用同一取景坐标，出门后缓缓收至玩家机位。
+  const halfFov = THREE.MathUtils.degToRad((shot.fov ?? 49) / 2);
+  const introFov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(halfFov) / Math.min(1, camera.aspect)));
   const progress = smoothstep((elapsed - shot.start) / (shot.end - shot.start));
+  setCameraFieldOfView(showOpeningRoom ? introFov : THREE.MathUtils.lerp(introFov, getGameplayFieldOfView(), progress));
   camera.position.copy(shot.fromEye).lerp(shot.toEye, progress);
   introAim.copy(shot.fromTarget).lerp(shot.toTarget, progress);
+  if (!showOpeningRoom) {
+    camera.position.add(roomOrigin);
+    introAim.add(roomOrigin);
+  }
   camera.lookAt(introAim);
 
   let line;
@@ -1186,8 +1778,34 @@ function updateIntroCamera(now) {
   introCaption.classList.toggle('visible', Boolean(line));
   introCaptionText.classList.toggle('typing', Boolean(line && chars < line.text.length));
 
-  const breeze = Math.max(0, Math.min(1, (elapsed - 15) / 1.2, (23 - elapsed) / 1.6));
-  setPageCurl(breeze * (0.035 + 0.032 * Math.sin(elapsed * 4.4)));
+  const easeBetween = (start, end) => smoothstep(THREE.MathUtils.clamp((elapsed - start) / (end - start), 0, 1));
+  const lean = easeBetween(20.0, 23.0) * (1 - easeBetween(27.0, 29.0));
+  const glance = easeBetween(27.9, 31.4);
+  const breeze = easeBetween(15.4, 18.8) * (1 - lean) * (1 - easeBetween(26, 28));
+  setPageCurl(breeze * (0.045 + 0.018 * Math.sin(elapsed * 4.4)));
+  const rising = easeBetween(32.0, 33.9);
+  const approach = easeBetween(33.6, doorwayExit);
+  openingRoom.updatePose(lean, glance, rising, approach, elapsed);
+  stepHedgehog(indoorFeet, approach * Math.PI * 8, Math.sin(approach * Math.PI));
+
+  const start = platforms[0];
+  const stepOut = easeBetween(doorwayExit, 39.4);
+  const stepPhase = stepOut * 4 * Math.PI;
+  const walking = Math.sin(stepOut * Math.PI);
+  stepHedgehog(outdoorFeet, stepPhase, walking);
+  character.position.set(
+    THREE.MathUtils.lerp(roomOrigin.x + 0.68, start.pos.x, stepOut),
+    THREE.MathUtils.lerp(doorSillHeight, start.top, stepOut) + 0.052 * walking + 0.019 * Math.abs(Math.sin(stepPhase)) * walking,
+    start.pos.z,
+  );
+  faceLandingTile(platforms[1]);
+  character.rotation.y = targetYaw;
+  character.rotation.x = targetPitch * easeBetween(39.4, 42);
+  if (showGardenThroughDoor && elapsed >= doorwayExit) {
+    openingRoom.seated.position.copy(character.position).sub(roomOrigin);
+    openingRoom.seated.rotation.y = character.rotation.y;
+    stepHedgehog(indoorFeet, stepPhase, walking);
+  }
   if (elapsed === introDuration && !introReady) showIntroInvite();
 }
 
@@ -1250,21 +1868,21 @@ async function loadGameSound(name) {
   return audioContext.decodeAudioData(await response.arrayBuffer());
 }
 
-function playGameSound(buffer, volume, rate = 1, fadeIn = 0) {
+function playGameSound(buffer, volume, rate = 1, fadeIn = 0, delay = 0) {
   const source = audioContext.createBufferSource();
   const level = audioContext.createGain();
   source.buffer = buffer;
   source.playbackRate.value = rate;
+  const startTime = audioContext.currentTime + delay;
   if (fadeIn > 0) {
-    const now = audioContext.currentTime;
-    level.gain.setValueAtTime(0, now);
-    level.gain.linearRampToValueAtTime(volume, now + fadeIn);
+    level.gain.setValueAtTime(0, startTime);
+    level.gain.linearRampToValueAtTime(volume, startTime + fadeIn);
   } else {
     level.gain.value = volume;
   }
   source.connect(level);
   level.connect(audioGain);
-  source.start();
+  source.start(startTime);
   return source;
 }
 
@@ -1330,6 +1948,20 @@ function playLandingSound(grid) {
   if (buffer) playGameSound(buffer, milestone ? 0.46 : 0.36);
 }
 
+function playVictorySound() {
+  if (!soundEnabled || audioContext?.state !== 'running') return;
+  // Fa、La、高音 Do，保持和落地提示相同的音色。
+  const notes = [
+    { name: 'f5', rate: 1, delay: 0, volume: 0.38 },
+    { name: 'a5', rate: 1, delay: 0.16, volume: 0.33 },
+    { name: 'c5', rate: 2, delay: 0.34, volume: 0.30 },
+  ];
+  for (const { name, volume, rate, delay } of notes) {
+    const buffer = noteBuffers.get(name);
+    if (buffer) playGameSound(buffer, volume, rate, 0, delay);
+  }
+}
+
 soundButton.addEventListener('click', () => {
   if (soundEnabled && audioContext?.state === 'running') {
     soundEnabled = false;
@@ -1354,6 +1986,7 @@ window.addEventListener('keydown', (event) => {
 const victoryLayer = document.getElementById('victoryLayer');
 const victoryReplay = document.getElementById('victoryReplay');
 let currentIndex = N.零;
+let flowersStartedAt;
 let charging = false;
 let jumping = false;
 let failed = false;
@@ -1364,6 +1997,7 @@ let jumpStartTime = N.零;
 let jumpTarget = null;
 let jumpTargetIndex = N.零;
 let jumpZone = '';
+let targetPitch = 0;
 let targetYaw = N.零;         // 角色最终该朝的角度：起跳时更新，每帧平滑转过去
 const jumpFrom = new THREE.Vector3();
 const jumpTo = new THREE.Vector3();
@@ -1377,12 +2011,26 @@ function getTargetPlatform() {
 function getFarPlatform() {
   const near = getTargetPlatform();
   const far = platforms[currentIndex + N.二];
-  if (!far) return undefined;
+  const nextGrid = currentIndex + N.二;
+  // 开局先跳到第一块花砖，点灯和开花也须落到对应格上。
+  if (!far || currentIndex === N.零 || nextGrid === C.亮灯格 || nextGrid === C.开花格) return undefined;
   const here = platforms[currentIndex].pos;
   // 只在同一条直道开放远跳，避免斜穿转角。
   const aligned = (here.x === near.pos.x && near.pos.x === far.pos.x)
     || (here.z === near.pos.z && near.pos.z === far.pos.z);
   return aligned ? far : undefined;
+}
+
+// 朝向取自刺猬脚下到目标墩中心的方向。首段还要看向略低的墩面。
+function faceLandingTile(tile) {
+  const dx = tile.pos.x - character.position.x;
+  const dz = tile.pos.z - character.position.z;
+  const onFrontPath = currentIndex + 1 < C.首个转角格;
+  targetYaw = Math.atan2(dx, dz) + (onFrontPath ? 0 : C.角色偏头角);
+  const eyeY = character.position.y + C.角色身高 * 0.58;
+  targetPitch = onFrontPath
+    ? THREE.MathUtils.clamp(Math.atan2(eyeY - tile.top, Math.hypot(dx, dz)), 0, 0.32)
+    : 0;
 }
 
 // 求水平面内从 a 指向 b 的单位向量
@@ -1491,12 +2139,12 @@ function releaseAndJump() {
   jumpFrom.copy(character.position);
   jumpTo.set(
     character.position.x + plan.dir.x * plan.distance,
-    C.墩子高度,
+    plan.target?.top ?? C.墩子高度,
     character.position.z + plan.dir.z * plan.distance
   );
   jumpStartTime = performance.now();
   jumping = true;
-  targetYaw = Math.atan2(plan.dir.x, plan.dir.z) + C.角色偏头角;
+  faceLandingTile(plan.target ?? getTargetPlatform());
 }
 
 // 每帧推进跳跃轨迹，到时间后交给落点判定
@@ -1505,7 +2153,7 @@ function updateJump(now) {
   const t = Math.min((now - jumpStartTime) / (C.滞空秒 * N.毫秒每秒), N.一);
   character.position.x = jumpFrom.x + (jumpTo.x - jumpFrom.x) * t;
   character.position.z = jumpFrom.z + (jumpTo.z - jumpFrom.z) * t;
-  character.position.y = C.墩子高度 + C.弧高 * C.抛物线系数 * t * (N.一 - t);
+  character.position.y = THREE.MathUtils.lerp(jumpFrom.y, jumpTo.y, t) + C.弧高 * C.抛物线系数 * t * (N.一 - t);
   if (t >= N.一) {
     jumping = false;
     checkLanding();
@@ -1532,12 +2180,9 @@ let previewDot;
 
 // 按目标墩的实际长宽算出方形判定区的半宽与半深，画框和判定共用同一份尺寸
 function getHitHalfSize(platform) {
-  let depth = C.墩子直径;
-  if (platform.shape === '速写本') depth = C.速写本深度;
-  if (platform.shape === '木片') depth = C.木片深度;
   return {
-    halfW: C.墩子直径 / N.二 - C.判定区内缩,
-    halfD: depth / N.二 - C.判定区内缩,
+    halfW: platform.width / N.二 - C.判定区内缩,
+    halfD: platform.depth / N.二 - C.判定区内缩,
   };
 }
 
@@ -1590,7 +2235,7 @@ function placeFrameOn(platform) {
   const size = getHitHalfSize(platform);
   const t = C.判定框线宽;
   targetFrame.position.set(
-    platform.pos.x, C.墩子高度 + C.判定框抬升, platform.pos.z
+    platform.pos.x, (platform.frameTop ?? platform.top) + C.判定框抬升, platform.pos.z
   );
   frameEdges[N.零].scale.x = size.halfW * N.二 + t;
   frameEdges[N.零].position.z = -size.halfD;
@@ -1604,12 +2249,17 @@ function placeFrameOn(platform) {
 
 // 每帧把判定框贴到「指针预测的落脚格」，并把预览光点放在真实预测落点上
 function updateAimVisuals() {
-  const near = getTargetPlatform();
+  if (introActive) {
+    targetFrame.visible = false;
+    previewDot.visible = false;
+    return;
+  }
+  const near = jumping && jumpTarget ? jumpTarget : getTargetPlatform();
   if (!charging) {
     previewDot.visible = false;
     targetFrame.visible = !!near;
     if (near) placeFrameOn(near);
-    return;
+    return near;
   }
   const plan = aim(chargeValue);
   if (!plan) return;
@@ -1621,16 +2271,17 @@ function updateAimVisuals() {
 
   previewDot.position.set(
     from.x + plan.dir.x * plan.distance,
-    (hit ? C.墩子高度 : C.地面高度) + C.预览光点抬升,
+    (plan.target?.top ?? C.地面高度) + C.预览光点抬升,
     from.z + plan.dir.z * plan.distance
   );
   previewDot.material.color.set(hit ? C.颜色.落点成功 : C.颜色.落点失败);
   previewDot.visible = true;
+  return frameOn;
 }
 
 // 在真实落点留下痕迹，成功与跳空用不同颜色、不同高度
 function showLandingMark(hit) {
-  const y = (hit ? C.墩子高度 : C.地面高度) + C.落点标记抬升;
+  const y = (hit ? jumpTarget.top : C.地面高度) + C.落点标记抬升;
   landingMark.position.set(character.position.x, y, character.position.z);
   landingMark.material.color.set(hit ? C.颜色.落点成功 : C.颜色.落点失败);
   landingMark.visible = true;
@@ -1646,7 +2297,7 @@ function updateLandingMark(now) {
 // 命中后启动短平滑吸附，让「落点被拉回格心」这个动作看得见
 function startSnap(target) {
   snapFrom.copy(character.position);
-  snapTo.set(target.pos.x, C.墩子高度, target.pos.z);
+  snapTo.set(target.pos.x, target.top, target.pos.z);
   snapStartTime = performance.now();
   snapping = true;
 }
@@ -1660,10 +2311,7 @@ function updateSnap(now) {
   character.position.z = snapFrom.z + (snapTo.z - snapFrom.z) * e;
   if (t >= N.一) {
     snapping = false;
-    if (!getTargetPlatform()) {
-      victoryLayer.hidden = false;
-      victoryReplay.focus();
-    }
+    if (!getTargetPlatform()) startFinale(now);
   }
 }
 
@@ -1679,16 +2327,20 @@ function checkLanding() {
   showLandingMark(hit);
   showResult(hit, outside, jumpZone);
   if (hit) {
+    const landedAt = performance.now();
+    for (let index = currentIndex + 1; index <= jumpTargetIndex; index += 1) {
+      platforms[index].litAt = landedAt;
+    }
     currentIndex = jumpTargetIndex;
     const next = getTargetPlatform();
-    if (next) {
-      const direction = getFlatDirection(jumpTarget.pos, next.pos);
-      targetYaw = Math.atan2(direction.x, direction.z) + C.角色偏头角;
-    }
+    if (next) faceLandingTile(next);
     startSnap(jumpTarget);
     triggerSink();
     const grid = currentIndex + N.一;
+    if (rewards.landOn(grid)) glowStars.get(grid).collectedAt = landedAt;
+    if (grid === C.总格数) rewards.endRun('success');
     if (grid === C.亮灯格) lightLamp();
+    if (grid === C.开花格) flowersStartedAt = landedAt;
     playLandingSound(grid);
   } else {
     triggerFall();
@@ -1705,13 +2357,13 @@ function updateSink(now) {
   if (jumping || failed || falling) return;
   const t = (now - sinkStartTime) / (C.落地沉降秒 * N.毫秒每秒);
   if (t >= N.一) {
-    character.position.y = C.墩子高度;
+    character.position.y = platforms[currentIndex].top;
     return;
   }
-  character.position.y = C.墩子高度 - C.落地沉降深度 * Math.sin(Math.PI * t);
+  character.position.y = platforms[currentIndex].top - C.落地沉降深度 * Math.sin(Math.PI * t);
 }
 
-// 第 5 格落稳后开始点灯
+// 落在路灯旁的拐角后开始点灯
 function lightLamp() {
   lampOn = true;
   lampStartTime = performance.now();
@@ -1731,23 +2383,49 @@ function angleLerp(from, to, t) {
 }
 
 // 每帧把角色朝向平滑转向前进方向，折返段不会瞬间掉头
-function updateFacing() {
+function updateFacing(framedTile) {
+  if (framedTile && !jumping && !failed && currentIndex + 1 < C.首个转角格) {
+    faceLandingTile(framedTile);
+  }
+  character.rotation.x = THREE.MathUtils.lerp(character.rotation.x, targetPitch, C.角色转身平滑);
   character.rotation.y = angleLerp(character.rotation.y, targetYaw, C.角色转身平滑);
 }
 
-// 每帧把灯光、灯球自发光和花砖自发光一起推到目标值
+function setLanternLight(amount) {
+  gardenLighting.lampGlow.value = amount;
+  lampHalo.material.opacity = 0.62 * amount;
+  lanternMaterial.emissiveIntensity = C.灯芯目标自发光 * amount;
+}
+
 function updateLamp(now) {
   if (!lampOn) return;
   const t = Math.min((now - lampStartTime) / (C.亮灯秒 * N.毫秒每秒), N.一);
-  const e = smoothstep(t);
-  lampLight.intensity = C.灯初始强度 + (C.灯目标强度 - C.灯初始强度) * e;
-  bulbMaterial.emissiveIntensity = C.灯球目标自发光 * e;
-  tileMaterial.emissiveIntensity = C.花砖目标自发光 * e;
+  setLanternLight(smoothstep(t));
+}
+
+// 只为已经经过的跳墩恢复颜色，花苞在第二个拐角落地后依次展开。
+function updateGardenProgress(now) {
+  platforms.forEach((platform, index) => {
+    if (platform.litAt === undefined) return;
+    const t = THREE.MathUtils.clamp((now - platform.litAt) / (C.跳墩回色秒 * 1000), 0, 1);
+    const amount = smoothstep(t);
+    setPlatformLight(platform, amount);
+    gardenLighting.visits.value[index].z = amount;
+    if (t === 1) platform.litAt = undefined;
+  });
+  if (flowersStartedAt === undefined) return;
+  const elapsed = (now - flowersStartedAt) / 1000;
+  flowers.forEach((flower, index) => {
+    const t = THREE.MathUtils.clamp((elapsed - index * 0.044) / 0.72, 0, 1);
+    setBloomAmount(flower, smoothstep(t));
+  });
+  if (elapsed >= 0.72 + (flowers.length - 1) * 0.044) flowersStartedAt = undefined;
 }
 
 // 跳空：停止操作、启动踩空下沉并淡入遮罩
 function triggerFall() {
   failed = true;
+  rewards.endRun('fail');
   falling = true;
   fallSinkStart = performance.now();
   showFail();
@@ -1757,7 +2435,7 @@ function triggerFall() {
 function updateFallSink(now) {
   if (!falling) return;
   const t = Math.min((now - fallSinkStart) / (C.跳空下沉秒 * N.毫秒每秒), N.一);
-  character.position.y = C.墩子高度 + (C.地面高度 - C.墩子高度) * smoothstep(t);
+  character.position.y = THREE.MathUtils.lerp(jumpTo.y, C.地面高度, smoothstep(t));
   if (t >= N.一) falling = false;
 }
 
@@ -1765,9 +2443,11 @@ function updateFallSink(now) {
 // ⑦ 界面与重置
 // ============================================================
 
-// 回到坐垫：清掉蓄力、跳跃、失败、痕迹与灯光状态
+// 回到城堡正门：清掉蓄力、跳跃、失败、痕迹与灯光状态
 function resetLevel() {
   victoryLayer.hidden = true;
+  rewards.startRun();
+  resetGlowStars();
   currentIndex = N.零;
   charging = false;
   jumping = false;
@@ -1779,16 +2459,22 @@ function resetLevel() {
   jumpTargetIndex = N.零;
   jumpZone = '';
   lampOn = false;
-  lampLight.intensity = C.灯初始强度;
-  bulbMaterial.emissiveIntensity = N.零;
-  tileMaterial.emissiveIntensity = N.零;
+  setLanternLight(0);
+  gardenLighting.finale.value = 0;
+  finaleStartedAt = undefined;
+  finaleCardShown = false;
+  flowersStartedAt = undefined;
+  platforms.forEach((platform, index) => {
+    gardenLighting.visits.value[index].z = 0;
+    platform.litAt = undefined;
+    setPlatformLight(platform, index === 0 ? 1 : 0);
+  });
+  flowers.forEach((flower) => setBloomAmount(flower, 0));
   const start = platforms[N.零].pos;
-  const next = platforms[N.一].pos;
-  character.position.set(start.x, C.墩子高度, start.z);
-  const direction = getFlatDirection(start, next);
-  targetYaw = Math.atan2(direction.x, direction.z) + C.角色偏头角;
-  character.rotation.y = targetYaw;
-  sinkStartTime = performance.now();
+  character.position.set(start.x, platforms[N.零].top, start.z);
+  faceLandingTile(platforms[1]);
+  character.rotation.set(targetPitch, targetYaw, 0);
+  sinkStartTime = -Infinity;
   landingMark.visible = false;
   previewDot.visible = false;
   hideFail();
@@ -1889,7 +2575,7 @@ function setupMouseAndUI() {
   };
 
   window.addEventListener('mousedown', (event) => {
-    if (event.button !== N.零 || displayControls.contains(event.target)) return;
+    if (event.button !== N.零 || displayControls.contains(event.target) || glowHUD.root.contains(event.target)) return;
     startCharge();
   });
   window.addEventListener('mouseup', (event) => {
@@ -1913,20 +2599,54 @@ function animate(now) {
   updateSnap(now);
   updateSink(now);
   updateFallSink(now);
-  updateFacing();
   updateLamp(now);
+  updateGardenProgress(now);
   updateLandingMark(now);
-  updateAimVisuals();
+  const framedTile = updateAimVisuals();
+  if (!introActive) updateFacing(framedTile);
   if (introActive) updateIntroCamera(now);
+  else if (finaleStartedAt !== undefined) updateFinaleCamera(now);
   else updateCamera(now);
+  updateGlowStars(now);
+  const finaleLight = finaleStartedAt === undefined ? 0
+    : smoothstep(Math.min(1, (now - finaleStartedAt) / 2_750));
+  gardenLighting.finale.value = 0.92 * finaleLight;
+  updateGardenAtmosphere(now, Math.max(currentIndex / (platforms.length - 1) * 0.58, finaleLight));
   updateHUD();
-  renderer.render(scene, camera);
+  if (introActive && showGardenThroughDoor) {
+    gardenViewCamera.copy(camera);
+    gardenViewCamera.position.add(roomOrigin);
+    character.visible = false;
+    doorRecess.visible = false;
+    renderer.clippingPlanes = doorwayClipping;
+    renderer.render(scene, gardenViewCamera);
+    renderer.clippingPlanes = [];
+    character.visible = true;
+    doorRecess.visible = true;
+
+    const roomBackground = openingRoom.scene.background;
+    openingRoom.scene.background = null;
+    renderer.autoClear = false;
+    renderer.render(openingRoom.scene, camera);
+    renderer.autoClear = true;
+    openingRoom.scene.background = roomBackground;
+  } else {
+    renderer.render(introActive && showOpeningRoom ? openingRoom.scene : scene, camera);
+  }
 }
 
-setupMouseAndUI();
-createLandingVisuals();
-resetLevel();
-requestAnimationFrame(animate);
+const sceneStatus = document.getElementById('sceneStatus');
+try {
+  await Promise.all([castleReady, lanternReady, hedgehogReady, tileModelsReady, openingRoom.roomReady, bookReady]);
+  setupMouseAndUI();
+  createLandingVisuals();
+  resetLevel();
+  sceneStatus.hidden = true;
+  requestAnimationFrame(animate);
+} catch (error) {
+  sceneStatus.textContent = '花园加载失败，请刷新后重试。';
+  console.error('落叶堡场景初始化失败', error);
+}
 </script>
 </body>
 </html>

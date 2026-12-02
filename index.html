@@ -306,7 +306,7 @@ window.CONFIG = {
     color: #fff1da;
   }
   body.intro #introControls { display: block; }
-  #introControls button {
+  :where(#introControls, #victoryLayer) button {
     pointer-events: auto;
     border: 1px solid #fbddae80;
     border-radius: 2rem;
@@ -317,20 +317,174 @@ window.CONFIG = {
     font: inherit;
   }
   #introSkip { position: absolute; top: 1.5rem; right: 1.5rem; }
-  #introCaption, #introInvite {
+  .introOverlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 20px;
+    overflow-y: auto;
+    pointer-events: auto;
+    background: radial-gradient(ellipse at center, rgba(28, 18, 38, 0.55), rgba(20, 12, 30, 0.88));
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+  .introOverlay[hidden] { display: none; }
+  #victoryLayer { z-index: 5; color: #fff1da; }
+  .introCard {
+    position: relative;
+    box-sizing: border-box;
+    width: min(780px, 100%);
+    max-height: 100%;
+    overflow-y: auto;
+    padding: clamp(22px, 5vw, 52px) clamp(18px, 4.8vw, 48px);
+    border: 1px solid rgba(255, 235, 205, 0.26);
+    border-radius: 26px;
+    text-align: center;
+    background: rgba(28, 20, 36, 0.82);
+    box-shadow: 0 28px 80px rgba(12, 6, 20, 0.5), inset 0 1px 0 rgba(255, 240, 214, 0.12);
+  }
+  .introCard::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 120px;
+    height: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, #e7c68e, transparent);
+  }
+  .introEyebrow { margin: 0 0 22px; color: #e7c68e; font-size: 12px; letter-spacing: 0.42em; }
+  .introCard h1, .introCard h2, .introCard .introPrimary, #victoryLayer .introInstructions {
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  }
+  .introCard h1, .introCard h2 {
+    margin: 0;
+    font-size: clamp(19px, 2.75vw, 30px);
+    font-weight: 500;
+    line-height: 1.75;
+    color: #fff6e9;
+  }
+  .introDivider { width: 44px; height: 1px; margin: 30px auto; background: rgba(255, 232, 190, 0.38); }
+  .introCard .introPrimary {
+    padding: 14px 38px;
+    background: linear-gradient(135deg, #4b3a42, #302439);
+    box-shadow: 0 4px 30px #e7c68e26, inset 0 1px #ffffff30;
+    font-size: 18px;
+    letter-spacing: 0.09em;
+  }
+  .introCard .introPrimary:hover { background: linear-gradient(135deg, #624d55, #3d2c47); }
+  .introCard .introPrimary:focus-visible {
+    outline: 2px solid #e7c68e;
+    outline-offset: 3px;
+  }
+  #introPractice {
+    width: min(290px, 100%);
+    touch-action: none;
+    user-select: none;
+  }
+  #introPracticeMeter {
+    position: relative;
+    width: min(290px, 100%);
+    height: 9px;
+    margin: 12px auto 0;
+    border-radius: 1rem;
+  }
+  #introPracticeNeedle {
+    position: absolute;
+    left: 0;
+    top: -3px;
+    width: 3px;
+    height: 15px;
+    border-radius: 2px;
+    background: #fff4df;
+  }
+  #introPracticeResult { min-height: 1.5em; margin: 12px auto 16px; color: #e7c68e; }
+  .introInstructions { margin: 12px auto 18px; max-width: 32em; line-height: 1.7; font-size: 0.92rem; }
+  @media (max-height: 560px) {
+    .introCard { padding-top: 20px; padding-bottom: 20px; }
+    .introEyebrow { margin-bottom: 12px; }
+    .introDivider { margin: 18px auto; }
+  }
+  #introCaption {
+    box-sizing: border-box;
+    margin: 0;
     position: absolute;
     left: 50%;
-    bottom: 8%;
-    width: min(90%, 42rem);
-    transform: translateX(-50%);
-    text-align: center;
-    text-shadow: 0 2px 8px #140e19;
+    bottom: 7.5%;
+    transform: translateX(-50%) translateY(14px);
+    width: min(880px, calc(100% - 64px));
+    min-height: 82px;
+    padding: 20px 34px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 235, 205, 0.22);
+    background: rgba(35, 26, 44, 0.62);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 14px 44px rgba(18, 10, 26, 0.34);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.65s ease, transform 0.65s ease;
+    display: flex;
+    align-items: center;
+    gap: 18px;
   }
-  #fullscreenButton {
+
+  #introCaption.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .introQuote {
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    font-size: 46px;
+    line-height: 0.6;
+    color: #e7c68e;
+    opacity: 0.85;
+    flex: none;
+  }
+
+  #introCaptionText {
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    font-size: clamp(15px, 1.55vw, 21px);
+    line-height: 1.9;
+    letter-spacing: 0.055em;
+    color: #fff5e8;
+    text-shadow: 0 2px 12px rgba(20, 12, 28, 0.45);
+    min-height: 1.9em;
+  }
+
+  #introCaptionText.typing::after {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-left: 3px;
+    background: #e7c68e;
+    vertical-align: -0.14em;
+    animation: introCaret 0.9s steps(1) infinite;
+  }
+
+  @keyframes introCaret { 50% { opacity: 0; } }
+
+  #introCaption[hidden] { display: none; }
+  @media (max-width: 720px) {
+    #introCaption { bottom: 4%; padding: 16px 20px; min-height: 70px; border-radius: 16px; gap: 12px; }
+    .introQuote { font-size: 34px; }
+    #introCaptionText { font-size: 15px; line-height: 1.75; }
+  }
+
+  #displayControls {
     position: fixed;
     top: 1rem;
     left: 1rem;
     z-index: 6;
+    display: flex;
+    gap: 0.5rem;
+  }
+  #displayControls button {
     padding: 0.45rem 0.85rem;
     border: 1px solid #fbddae80;
     border-radius: 2rem;
@@ -363,7 +517,11 @@ window.CONFIG = {
 </script>
 </head>
 <body data-page-node-id="MCA95VNwyDxw8JHMt406JS">
-  <button id="fullscreenButton" type="button" aria-pressed="false">全屏</button>
+  <div id="displayControls">
+    <button id="fullscreenButton" type="button" aria-pressed="false">全屏</button>
+    <button id="soundButton" type="button" aria-pressed="false">开启声音</button>
+    <button id="replayIntroButton" type="button" hidden>重播片头</button>
+  </div>
   <p id="fullscreenStatus" role="status" hidden></p>
   <div id="hudBox" data-page-node-id="E5wWV3wX4ggNM3qnNxWqLi">
     <div id="hud" data-page-node-id="WGxaFfkSqCzk9BcFf4Lpgk"></div>
@@ -383,12 +541,38 @@ window.CONFIG = {
     <button id="retryBtn" type="button" data-page-node-id="htE1om4HvpBO3ItnDeoBcC"></button>
   </div>
 
+  <div id="victoryLayer" class="introOverlay" role="dialog" aria-modal="true" aria-labelledby="victoryTitle" hidden>
+    <div class="introCard">
+      <h2 id="victoryTitle">闯关成功</h2>
+      <p class="introInstructions">你陪小刺猬走到了花园尽头。</p>
+      <button id="victoryReplay" class="introPrimary" type="button">再玩一次</button>
+    </div>
+  </div>
+
   <div id="introControls">
     <button id="introSkip" type="button">跳过开场</button>
-    <p id="introCaption"></p>
-    <div id="introInvite" hidden>
-      <p>你愿意陪小刺猬走出家门，一起点亮这座花园吗？</p>
-      <button id="introStart" type="button">陪她出发</button>
+    <p id="introCaption">
+      <span class="introQuote" aria-hidden="true">“</span>
+      <span id="introCaptionText"></span>
+    </p>
+    <div id="introInvite" class="introOverlay" role="dialog" aria-labelledby="introQuestion" hidden>
+      <div class="introCard">
+        <p class="introEyebrow" lang="en">THE GARDEN AWAITS</p>
+        <h1 id="introQuestion">你愿意陪小刺猬走出家门，一起点亮这座花园吗？</h1>
+        <div class="introDivider" aria-hidden="true"></div>
+        <button id="introStart" class="introPrimary" type="button">陪她出发</button>
+      </div>
+    </div>
+    <div id="introTutorial" class="introOverlay" role="dialog" aria-labelledby="introTutorialTitle" hidden>
+      <div class="introCard">
+        <p class="introEyebrow" lang="en">HOW TO PLAY</p>
+        <h2 id="introTutorialTitle">按住蓄力，松手起跳</h2>
+        <p class="introInstructions">小刺猬在等你迈出第一步。按住鼠标左键，等指针移到色块再松手。绿色跳一格，紫色出现时可以跳两格。</p>
+        <button id="introPractice" type="button">按住这里试试</button>
+        <div id="introPracticeMeter" aria-hidden="true"><span id="introPracticeNeedle"></span></div>
+        <p id="introPracticeResult" role="status">落在灰色区会跳空。</p>
+        <button id="introEnterGame" class="introPrimary" type="button">开始游戏</button>
+      </div>
     </div>
   </div>
 
@@ -517,6 +701,35 @@ const windowLight = new THREE.PointLight(0xffbb78, 2.5, 3.4, 2);
 windowLight.position.set(-1.03, 1.37, 0.64);
 entrance.add(windowLight);
 
+// 窗光擦过木地板，在门槛附近散开。
+const spillCanvas = document.createElement('canvas');
+spillCanvas.width = spillCanvas.height = 64;
+const spillContext = spillCanvas.getContext('2d');
+const spillGradient = spillContext.createRadialGradient(32, 32, 1, 32, 32, 31);
+spillGradient.addColorStop(0, 'rgba(255, 188, 116, 0.44)');
+spillGradient.addColorStop(0.55, 'rgba(255, 179, 110, 0.24)');
+spillGradient.addColorStop(1, 'rgba(255, 179, 110, 0)');
+spillContext.fillStyle = spillGradient;
+spillContext.fillRect(0, 0, 64, 64);
+const spillTexture = new THREE.CanvasTexture(spillCanvas);
+spillTexture.colorSpace = THREE.SRGBColorSpace;
+const windowSpill = new THREE.Mesh(
+  new THREE.PlaneGeometry(2.42, 1.24),
+  new THREE.MeshBasicMaterial({ map: spillTexture, transparent: true, depthWrite: false })
+);
+windowSpill.rotation.x = -Math.PI / 2;
+windowSpill.position.set(-0.75, 0.069, 0.53);
+entrance.add(windowSpill);
+
+// 花园小径边缘的叶片和闭着的花苞，保留中央落点。
+for (const [x, z] of [[1.18, 0.89], [2.47, 1.04], [3.10, -1.26]]) {
+  for (const [offset, tilt] of [[-0.095, 0.52], [0.088, -0.56]]) {
+    const leaf = addRoomPiece([0.12, 0.27, 0.09], [x + offset, 0.135, z], 0x577365);
+    leaf.rotation.z = tilt;
+  }
+  addRoomPiece([0.13, 0.20, 0.13], [x, 0.27, z], 0xb27891);
+}
+
 // 室内摊开的画册，纸上的两幅画沿用同一条小路和花丛。
 const openBook = new THREE.Group();
 openBook.position.set(-0.76, 0.115, -0.42);
@@ -593,14 +806,26 @@ function sketchPage(showLamp) {
   return texture;
 }
 
+let loosePage;
 for (const [offset, showLamp] of [[-0.242, true], [0.242, false]]) {
   const page = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.47, 0.65),
+    new THREE.PlaneGeometry(0.47, 0.65, 8, 8),
     new THREE.MeshBasicMaterial({ map: sketchPage(showLamp), side: THREE.DoubleSide })
   );
   page.rotation.x = -Math.PI / 2;
   page.position.set(offset, 0.035, 0);
   openBook.add(page);
+  if (!showLamp) loosePage = page;
+}
+
+function setPageCurl(lift) {
+  const positions = loosePage.geometry.attributes.position;
+  for (let vertex = 0; vertex < positions.count; vertex += 1) {
+    const edge = (positions.getX(vertex) + 0.235) / 0.47;
+    const corner = (positions.getY(vertex) + 0.325) / 0.65;
+    positions.setZ(vertex, lift * edge ** 3 * corner ** 2);
+  }
+  positions.needsUpdate = true;
 }
 
 // ============================================================
@@ -772,41 +997,45 @@ const openingFrame = cameraFrames[0];
 const openingAnchor = openingFrame.anchor.clone().sub(entrance.position);
 const gameplayStartEye = cameraOffset.clone().applyAxisAngle(cameraUp, openingFrame.angle).add(openingAnchor).toArray();
 const gameplayStartTarget = cameraLookOffset.clone().applyAxisAngle(cameraUp, openingFrame.angle).add(openingAnchor).toArray();
+const introCaptions = [
+  { at: 1, until: 10.5, text: "我以前最喜欢坐在门口，等花园里的灯一盏一盏亮起来。" },
+  { at: 5.5, until: 10.5, text: "有时是小路那盏先亮，有时是城堡二楼的窗。我还把它们画下来过。" },
+  { at: 11.3, until: 21, text: "可最近，我总是坐一会儿，就想回屋了。" },
+  { at: 15.2, until: 21, text: "这本画册也一直搁在门边。我都有点记不清，上一次沿着那条小路往前走，是什么时候了。" },
+  { at: 21.8, until: 31, text: "今天我又坐了一会儿。天已经暗下来了，那盏小灯还没亮。" },
+  { at: 26, until: 31, text: "要是能再看见它亮起来……我想，我会很高兴的。" },
+  { at: 32, until: 41, text: "花园看起来有点远。不过，跳到我的画册上……这一步，我想试试。" },
+];
 const introShots = [
   {
     start: 0, end: 13,
     // 从窗灯缓缓下移，让画册先在室内环境里出现。
     from: { eye: [-1.76, 1.55, -0.39], target: [-1.17, 1.62, 0.98] },
     to: { eye: [-1.36, 1.43, -0.98], target: [-0.78, 0.26, -0.36] },
-    caption: '我以前最喜欢坐在门口，等花园里的灯一盏一盏亮起来。',
   },
   {
     start: 13, end: 24,
     // 切入双页特写，镜头从书的下缘俯拍。
     from: { eye: [-0.76, 1.40, -0.81], target: [-0.76, 0.15, -0.42] },
     to: { eye: [-0.73, 1.28, -0.76], target: [-0.75, 0.15, -0.42] },
-    caption: '有时是小路那盏先亮，有时是城堡二楼的窗。我还把它们画下来过。',
   },
   {
     start: 24, end: 32,
     // 切回刺猬的视线高度，软垫和门框留在同一画面。
     from: { eye: [0.35, 0.88, -1.92], target: [0.08, 0.48, 0.04] },
     to: { eye: [0.50, 1.02, -2.12], target: [0.24, 0.50, 0.12] },
-    caption: '今天我又坐了一会儿。天已经暗下来了，那盏小灯还没亮。',
   },
   {
     start: 32, end: 38,
     // 从室内看向门外，机位沿门洞中线轻推。
     from: { eye: [-2.22, 1.64, -0.36], target: [1.36, 1.56, 0.06] },
     to: { eye: [-2.02, 1.60, -0.29], target: [1.68, 1.56, 0.04] },
-    caption: '花园看起来有点远。',
   },
   {
     start: 38, end: introDuration,
     // 切到实际操作机位，让玩家看清第一跳的落点。
     from: { eye: gameplayStartEye, target: gameplayStartTarget },
     to: { eye: gameplayStartEye, target: gameplayStartTarget },
-    caption: '不过，跳到我的画册上……这一步，我想试试。',
   },
 ].map(({ from, to, ...shot }) => ({
   ...shot,
@@ -816,9 +1045,17 @@ const introShots = [
   toTarget: new THREE.Vector3(...to.target).add(entrance.position),
 }));
 const introCaption = document.getElementById('introCaption');
+const introCaptionText = document.getElementById('introCaptionText');
 const introInvite = document.getElementById('introInvite');
 const introSkip = document.getElementById('introSkip');
 const introStart = document.getElementById('introStart');
+const introTutorial = document.getElementById('introTutorial');
+const introEnterGame = document.getElementById('introEnterGame');
+const introPractice = document.getElementById('introPractice');
+const practiceNeedle = document.getElementById('introPracticeNeedle');
+const practiceResult = document.getElementById('introPracticeResult');
+let practiceStartedAt;
+const replayIntroButton = document.getElementById('replayIntroButton');
 const introAim = new THREE.Vector3();
 let introActive = true;
 let introStartedAt;
@@ -833,14 +1070,45 @@ document.body.classList.toggle('intro', introActive);
 
 function showIntroInvite() {
   introReady = true;
+  setPageCurl(0);
+  stopBackgroundMusic();
   introSkip.hidden = true;
   introCaption.hidden = true;
   introInvite.hidden = false;
   introStart.focus();
 }
 
+replayIntroButton.addEventListener('click', () => {
+  if (introActive || currentIndex !== N.零 || charging || jumping || failed) return;
+  introActive = true;
+  introReady = false;
+  introStartedAt = undefined;
+  introInvite.hidden = true;
+  introCaption.hidden = false;
+  introCaption.classList.remove('visible');
+  introCaptionText.textContent = '';
+  introCaptionText.classList.remove('typing');
+  introSkip.hidden = false;
+  replayIntroButton.hidden = true;
+  document.body.classList.add('intro');
+  introSkip.focus();
+  stopBackgroundMusic();
+  musicPlayedFor = undefined;
+  enableGameAudio();
+});
+
 introSkip.addEventListener('click', showIntroInvite);
 introStart.addEventListener('click', () => {
+  introInvite.hidden = true;
+  introTutorial.hidden = false;
+  practiceNeedle.style.left = '0%';
+  practiceResult.textContent = '落在灰色区会跳空。';
+  introPractice.focus();
+});
+
+introEnterGame.addEventListener('click', () => {
+  introTutorial.hidden = true;
+  practiceStartedAt = undefined;
   introActive = false;
   document.body.classList.remove('intro');
   try {
@@ -849,9 +1117,55 @@ introStart.addEventListener('click', () => {
     // 存储不可用时仍交回操作。
   }
   updateCamera(performance.now(), true);
+  enableGameAudio();
+});
+
+const nearStart = SEG.近格起点 * 100;
+const nearEnd = SEG.近格终点 * 100;
+const farStart = SEG.远格起点 * 100;
+const { 力量条底: barBase, 力量条近格: barNear, 力量条远格: barFar } = C.颜色;
+document.getElementById('introPracticeMeter').style.background = `linear-gradient(to right,
+  ${barBase} 0% ${nearStart}%, ${barNear} ${nearStart}% ${nearEnd}%,
+  ${barBase} ${nearEnd}% ${farStart}%, ${barFar} ${farStart}% 100%)`;
+
+function startPractice() {
+  practiceStartedAt = performance.now();
+  practiceNeedle.style.left = '0%';
+  practiceResult.textContent = '看到色块就松手。';
+}
+
+function finishPractice() {
+  if (practiceStartedAt === undefined) return;
+  const value = getChargeValue(performance.now() - practiceStartedAt);
+  practiceStartedAt = undefined;
+  practiceNeedle.style.left = `${value * 100}%`;
+  practiceResult.textContent = value >= SEG.远格起点 ? '落在紫色区，可以跳两格。'
+    : value >= SEG.近格起点 && value <= SEG.近格终点 ? '落在绿色区，可以跳一格。'
+    : '落在灰色区了，再试一次。';
+}
+
+introPractice.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0) return;
+  introPractice.setPointerCapture(event.pointerId);
+  startPractice();
+});
+introPractice.addEventListener('pointerup', finishPractice);
+introPractice.addEventListener('pointercancel', () => { practiceStartedAt = undefined; });
+introPractice.addEventListener('keydown', (event) => {
+  if (event.code !== 'Space' && event.code !== 'Enter') return;
+  event.preventDefault();
+  if (!event.repeat) startPractice();
+});
+introPractice.addEventListener('keyup', (event) => {
+  if (event.code !== 'Space' && event.code !== 'Enter') return;
+  event.preventDefault();
+  finishPractice();
 });
 
 function updateIntroCamera(now) {
+  if (practiceStartedAt !== undefined) {
+    practiceNeedle.style.left = `${getChargeValue(now - practiceStartedAt) * 100}%`;
+  }
   introStartedAt ??= now;
   const elapsed = introReady ? introDuration : Math.min((now - introStartedAt) / 1000, introDuration);
   const shot = introShots.find(({ end }) => elapsed < end) ?? introShots[introShots.length - 1];
@@ -861,7 +1175,19 @@ function updateIntroCamera(now) {
   introAim.copy(shot.fromTarget).lerp(shot.toTarget, progress);
   camera.lookAt(introAim);
 
-  if (introCaption.textContent !== shot.caption) introCaption.textContent = shot.caption;
+  let line;
+  for (const cue of introCaptions) {
+    if (elapsed < cue.at) break;
+    if (elapsed < cue.until) line = cue;
+  }
+  const chars = line ? Math.floor((elapsed - line.at) / 0.055) : 0;
+  const caption = line ? line.text.slice(0, chars) : '';
+  if (introCaptionText.textContent !== caption) introCaptionText.textContent = caption;
+  introCaption.classList.toggle('visible', Boolean(line));
+  introCaptionText.classList.toggle('typing', Boolean(line && chars < line.text.length));
+
+  const breeze = Math.max(0, Math.min(1, (elapsed - 15) / 1.2, (23 - elapsed) / 1.6));
+  setPageCurl(breeze * (0.035 + 0.032 * Math.sin(elapsed * 4.4)));
   if (elapsed === introDuration && !introReady) showIntroInvite();
 }
 
@@ -899,9 +1225,134 @@ fullscreenButton.addEventListener('click', async () => {
 });
 document.addEventListener('fullscreenchange', syncFullscreen);
 
+// 一个音频上下文用于背景和音符，首次交互后解锁播放。
+const displayControls = document.getElementById('displayControls');
+const soundButton = document.getElementById('soundButton');
+const tileNotes = ['c5', 'd5', 'f5', 'g5', 'f5', 'd5', 'g5', 'a5'];
+const noteBuffers = new Map();
+let backgroundMusicBuffer;
+let backgroundMusicSource;
+let musicPlayedFor;
+let audioContext;
+let audioGain;
+let soundEnabled = true;
+
+function updateSoundButton() {
+  const audible = soundEnabled && audioContext?.state === 'running';
+  soundButton.textContent = audible ? '静音' : '开启声音';
+  soundButton.setAttribute('aria-pressed', String(Boolean(audible)));
+  if (audible) startBackgroundMusic();
+}
+
+async function loadGameSound(name) {
+  const response = await fetch(`./assets/audio/${name}.mp3`);
+  if (!response.ok) throw new Error(`音频加载失败：${name}`);
+  return audioContext.decodeAudioData(await response.arrayBuffer());
+}
+
+function playGameSound(buffer, volume, rate = 1, fadeIn = 0) {
+  const source = audioContext.createBufferSource();
+  const level = audioContext.createGain();
+  source.buffer = buffer;
+  source.playbackRate.value = rate;
+  if (fadeIn > 0) {
+    const now = audioContext.currentTime;
+    level.gain.setValueAtTime(0, now);
+    level.gain.linearRampToValueAtTime(volume, now + fadeIn);
+  } else {
+    level.gain.value = volume;
+  }
+  source.connect(level);
+  level.connect(audioGain);
+  source.start();
+  return source;
+}
+
+function startBackgroundMusic() {
+  if ((introActive && introReady) || !backgroundMusicBuffer || !soundEnabled
+    || audioContext?.state !== 'running') return;
+  const phase = introActive ? 'intro' : 'game';
+  if (musicPlayedFor === phase) return;
+
+  stopBackgroundMusic();
+  musicPlayedFor = phase;
+  const source = playGameSound(backgroundMusicBuffer, introActive ? 0.18 : 0.065,
+    introActive ? 0.86 : 1, introActive ? 0.65 : 0.9);
+  backgroundMusicSource = source;
+  source.onended = () => {
+    if (backgroundMusicSource === source) backgroundMusicSource = undefined;
+  };
+}
+
+function stopBackgroundMusic() {
+  if (!backgroundMusicSource) return;
+  const source = backgroundMusicSource;
+  backgroundMusicSource = undefined;
+  source.stop();
+}
+
+function enableGameAudio() {
+  if (!soundEnabled || soundButton.disabled) return;
+  try {
+    if (!audioContext) {
+      const AudioEngine = window.AudioContext || window.webkitAudioContext;
+      audioContext = new AudioEngine();
+      audioGain = audioContext.createGain();
+      audioGain.connect(audioContext.destination);
+      audioContext.addEventListener('statechange', updateSoundButton);
+      loadGameSound('garden').then((buffer) => {
+        backgroundMusicBuffer = buffer;
+        startBackgroundMusic();
+      }).catch(console.warn);
+      for (const note of new Set(tileNotes)) {
+        loadGameSound(note).then((buffer) => noteBuffers.set(note, buffer)).catch(console.warn);
+      }
+    }
+    audioGain.gain.value = 1;
+    if (audioContext.state !== 'running') {
+      audioContext.resume().then(updateSoundButton).catch(console.warn);
+    }
+    updateSoundButton();
+  } catch (error) {
+    console.warn('当前浏览器无法启用游戏声音。', error);
+    soundButton.textContent = '声音不可用';
+    soundButton.disabled = true;
+  }
+}
+
+function playLandingSound(grid) {
+  if (!soundEnabled || audioContext?.state !== 'running') return;
+  const milestone = grid === C.亮灯格 || grid === C.总格数;
+  const note = grid === C.亮灯格 ? 'a5'
+    : grid === C.总格数 ? 'f5'
+    : tileNotes[(grid - 2) % tileNotes.length];
+  const buffer = noteBuffers.get(note);
+  if (buffer) playGameSound(buffer, milestone ? 0.46 : 0.36);
+}
+
+soundButton.addEventListener('click', () => {
+  if (soundEnabled && audioContext?.state === 'running') {
+    soundEnabled = false;
+    audioGain.gain.value = 0;
+    updateSoundButton();
+  } else {
+    soundEnabled = true;
+    enableGameAudio();
+  }
+});
+window.addEventListener('pointerdown', (event) => {
+  if (!soundButton.contains(event.target)) enableGameAudio();
+}, { passive: true });
+window.addEventListener('keydown', (event) => {
+  if (!soundButton.contains(event.target)) enableGameAudio();
+});
+
+
 // ============================================================
 // ⑤ 蓄力与跳跃
 // ============================================================
+const victoryLayer = document.getElementById('victoryLayer');
+const victoryReplay = document.getElementById('victoryReplay');
 let currentIndex = N.零;
 let charging = false;
 let jumping = false;
@@ -1018,10 +1469,12 @@ function startCharge() {
 // 每帧把蓄力值算成 0 → 1 → 0 的三角波，作为力量条指针位置
 function updateCharge(now) {
   if (!charging) return;
-  const phase = ((now - chargeStartTime) / (C.蓄力周期秒 * N.毫秒每秒)) % N.一;
-  chargeValue = phase <= C.数值.半
-    ? phase * N.二
-    : (N.一 - phase) * N.二;
+  chargeValue = getChargeValue(now - chargeStartTime);
+}
+
+function getChargeValue(elapsedMs) {
+  const phase = (Math.max(0, elapsedMs) / (C.蓄力周期秒 * N.毫秒每秒)) % N.一;
+  return phase <= N.半 ? phase * N.二 : (N.一 - phase) * N.二;
 }
 
 // 松开左键：取指针所在分段的目标与距离，自动朝目标起跳
@@ -1205,7 +1658,13 @@ function updateSnap(now) {
   const e = smoothstep(t);
   character.position.x = snapFrom.x + (snapTo.x - snapFrom.x) * e;
   character.position.z = snapFrom.z + (snapTo.z - snapFrom.z) * e;
-  if (t >= N.一) snapping = false;
+  if (t >= N.一) {
+    snapping = false;
+    if (!getTargetPlatform()) {
+      victoryLayer.hidden = false;
+      victoryReplay.focus();
+    }
+  }
 }
 
 // 落点在目标墩方形判定区内算成功并吸附，出框一律判为跳空
@@ -1228,7 +1687,9 @@ function checkLanding() {
     }
     startSnap(jumpTarget);
     triggerSink();
-    if (currentIndex + N.一 === C.亮灯格) lightLamp();
+    const grid = currentIndex + N.一;
+    if (grid === C.亮灯格) lightLamp();
+    playLandingSound(grid);
   } else {
     triggerFall();
   }
@@ -1306,6 +1767,7 @@ function updateFallSink(now) {
 
 // 回到坐垫：清掉蓄力、跳跃、失败、痕迹与灯光状态
 function resetLevel() {
+  victoryLayer.hidden = true;
   currentIndex = N.零;
   charging = false;
   jumping = false;
@@ -1409,6 +1871,8 @@ function setupMouseAndUI() {
 
   // 每帧刷新右上角格数、力量条指针与分段色块
   updateHUD = () => {
+    const hideReplay = introActive || currentIndex !== N.零 || charging || jumping || failed;
+    if (replayIntroButton.hidden !== hideReplay) replayIntroButton.hidden = hideReplay;
     const shown = Math.min(currentIndex + N.一, C.总格数);
     hud.textContent = C.文案.进度.replace('{n}', shown).replace('{total}', C.总格数);
     const hasFar = !!getFarPlatform();
@@ -1425,7 +1889,7 @@ function setupMouseAndUI() {
   };
 
   window.addEventListener('mousedown', (event) => {
-    if (event.button !== N.零 || fullscreenButton.contains(event.target)) return;
+    if (event.button !== N.零 || displayControls.contains(event.target)) return;
     startCharge();
   });
   window.addEventListener('mouseup', (event) => {
@@ -1437,7 +1901,8 @@ function setupMouseAndUI() {
     if (!event.relatedTarget) releaseOutside();
   });
   window.addEventListener('blur', releaseOutside);
-  retryBtn.addEventListener('click', () => resetLevel());
+  retryBtn.addEventListener('click', resetLevel);
+  victoryReplay.addEventListener('click', resetLevel);
 }
 
 // 主循环：依次推进蓄力、跳跃、吸附、下沉、灯光、瞄准可视化、相机和界面

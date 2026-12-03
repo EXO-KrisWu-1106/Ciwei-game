@@ -653,6 +653,8 @@ window.CONFIG = {
 import * as THREE from 'three';
 import { createOpeningRoom, prepareHedgehogSteps, stepHedgehog } from './opening-room.js';
 import { createGardenAtmosphere } from './garden-atmosphere.js';
+import { plantExpandedGarden } from './garden-planting.js?v=orchard';
+import { createRearGarden } from './rear-garden.js';
 import { createGardenLighting, lightCastle } from './garden-lighting.js';
 import { GlowRewards, GlowHUD } from './rewards.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -721,26 +723,36 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, C.最大像素比));
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
+// The rounded tabletop and its inset lawn share the same corner centres.
+function gardenOutline(inset) {
+  const cx = C.地面中心.x, cz = C.地面中心.z;
+  const right = cx + C.地面宽 / 2 - inset, left = cx - C.地面宽 / 2 + inset;
+  const top = cz + C.地面深 / 2 - inset, bottom = cz - C.地面深 / 2 + inset;
+  const r = 3.3 - inset;
+  const shape = new THREE.Shape();
+  shape.moveTo(left + r, bottom);
+  shape.lineTo(right - r, bottom);
+  shape.absarc(right - r, bottom + r, r, -Math.PI / 2, 0, false);
+  shape.lineTo(right, top - r);
+  shape.absarc(right - r, top - r, r, 0, Math.PI / 2, false);
+  shape.lineTo(left + r, top);
+  shape.absarc(left + r, top - r, r, Math.PI / 2, Math.PI, false);
+  shape.lineTo(left, bottom + r);
+  shape.absarc(left + r, bottom + r, r, Math.PI, 1.5 * Math.PI, false);
+  shape.closePath();
+  return shape;
+}
+const boardOutline = gardenOutline(0);
 const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(C.地面宽, C.地面深),
+  new THREE.ExtrudeGeometry(boardOutline, { depth: 0.12, bevelEnabled: false, curveSegments: 16 }),
   new THREE.MeshStandardMaterial({ color: C.颜色.地面, roughness: C.材质粗糙度 })
 );
-ground.rotation.x = -Math.PI / N.二;
-ground.position.set(C.地面中心.x, C.地面高度 - 0.55, C.地面中心.z);
+ground.rotation.x = Math.PI / 2;
+ground.position.y = C.地面高度 - 0.44;
 gardenLighting.shadeTree(ground);
 scene.add(ground);
 
-// 草地延伸到三边的跳墩外侧，与原本的城堡花坛连成一个花园。
-const gardenLawn = new THREE.Shape();
-gardenLawn.moveTo(-7.5, -4.65);
-gardenLawn.bezierCurveTo(-9.1, -4.55, -9.55, -2.45, -9.55, 0);
-gardenLawn.bezierCurveTo(-9.55, 3.8, -9.55, 7.2, -9.15, 9.3);
-gardenLawn.quadraticCurveTo(-8.65, 11.1, -6.35, 11.1);
-gardenLawn.bezierCurveTo(-3.4, 11.28, 0.4, 11.30, 2.5, 11);
-gardenLawn.quadraticCurveTo(4.45, 10.75, 4.55, 8.55);
-gardenLawn.bezierCurveTo(4.75, 5.9, 4.65, 2.55, 3.5, 0.0);
-gardenLawn.quadraticCurveTo(1.0, -5.05, -3.2, -4.8);
-gardenLawn.quadraticCurveTo(-5.85, -4.9, -7.5, -4.65);
+const gardenLawn = gardenOutline(0.40);
 const turf = new THREE.MeshStandardMaterial({ color: 0x8b9c6c, roughness: 1 });
 turf.onBeforeCompile = (shader) => {
   shader.vertexShader = 'varying vec2 lawnCoord;\n' + shader.vertexShader.replace('#include <begin_vertex>',
@@ -796,6 +808,7 @@ gardenLighting.shadeTree(walkMesh);
 scene.add(walkMesh);
 
 const updateGardenAtmosphere = createGardenAtmosphere(scene, gardenWalk, gardenLighting);
+const expandedGarden = plantExpandedGarden(scene, gardenLawn, gardenLighting);
 
 // 以模型正门外的叶纹拼花为第 1 格，把中央坡道转到通往前庭的方向。
 const entrance = new THREE.Group();
@@ -1391,6 +1404,7 @@ scarfKnot.add(moonStitch);
 moonScarf.visible = rewards.scarfOwned;
 rewards.addEventListener('change', () => { moonScarf.visible = rewards.scarfOwned; });
 
+let updateRearGarden;
 let outdoorFeet;
 let indoorFeet;
 const hedgehogReady = modelLoader.loadAsync('./assets/hedgehog.glb').then(({ scene: hedgehog }) => {
@@ -1411,6 +1425,7 @@ const hedgehogReady = modelLoader.loadAsync('./assets/hedgehog.glb').then(({ sce
   const indoorScarf = moonScarf.clone();
   rewards.addEventListener('change', () => { indoorScarf.visible = rewards.scarfOwned; });
   openingRoom.pose.add(indoorHedgehog, indoorScarf);
+  updateRearGarden = createRearGarden(scene, hedgehog, gardenLighting);
   outdoorFeet.material = outdoorFeet.material.clone();
   outdoorFeet.material.emissive.set(0x504144);
   outdoorFeet.material.emissiveMap = outdoorFeet.material.map;
@@ -1453,8 +1468,37 @@ let cameraAngle = cameraFrame.angle;
 let cameraStartAngle = cameraAngle;
 let cameraTransition = 1;
 let lastCameraUpdate = null;
-const finaleEye = new THREE.Vector3(-13.8, 19.0, 16.4);
-const finaleTarget = new THREE.Vector3(-2.45, 0.35, 3.0);
+// Fit the board's full silhouette to the actual game window at the end of the pullback.
+const finaleFov = 42;
+const finaleDirection = new THREE.Vector3(-0.64, 0.72, 0.78).normalize();
+const finaleRight = new THREE.Vector3().crossVectors(cameraUp, finaleDirection).normalize();
+const finaleUp = new THREE.Vector3().crossVectors(finaleDirection, finaleRight);
+const boardCenter = new THREE.Vector3(C.地面中心.x, 0, C.地面中心.z);
+const panoramaBounds = boardOutline.getPoints(20).map(p => new THREE.Vector3(p.x, -0.56, p.y));
+// Include the tall architectural silhouette as well as the tabletop.
+panoramaBounds.push(new THREE.Vector3(-3.2, 5.2, 2.5), ...expandedGarden.canopyBounds);
+const finaleEye = new THREE.Vector3();
+const finaleTarget = new THREE.Vector3();
+
+function frameWholeGarden() {
+  const ySlope = Math.tan(THREE.MathUtils.degToRad(finaleFov / 2)) * .85;
+  const xSlope = Math.tan(THREE.MathUtils.degToRad(finaleFov / 2)) * camera.aspect * .94;
+  let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity;
+  const relative = new THREE.Vector3();
+  for (const p of panoramaBounds) {
+    relative.copy(p).sub(boardCenter);
+    const z = relative.dot(finaleDirection);
+    const x = relative.dot(finaleRight), y = relative.dot(finaleUp);
+    left = Math.min(left, x - xSlope * z);
+    right = Math.max(right, x + xSlope * z);
+    bottom = Math.min(bottom, y - ySlope * z);
+    top = Math.max(top, y + ySlope * z);
+  }
+  const distance = Math.max((right - left) / (2 * xSlope), (top - bottom) / (2 * ySlope));
+  finaleTarget.copy(boardCenter).addScaledVector(finaleRight, (right + left) * .5)
+    .addScaledVector(finaleUp, (top + bottom) * .5);
+  finaleEye.copy(finaleTarget).addScaledVector(finaleDirection, distance);
+}
 const finaleStartEye = new THREE.Vector3();
 const finaleStartTarget = new THREE.Vector3();
 let finaleStartedAt;
@@ -1462,6 +1506,7 @@ let finaleStartFov;
 let finaleCardShown = false;
 
 function startFinale(now) {
+  frameWholeGarden();
   finaleStartedAt = now;
   finaleStartEye.copy(camera.position);
   finaleStartTarget.copy(cameraTarget);
@@ -1473,7 +1518,7 @@ function updateFinaleCamera(now) {
   const t = smoothstep(Math.min(1, elapsed / 2.25));
   camera.position.copy(finaleStartEye).lerp(finaleEye, t);
   cameraTarget.copy(finaleStartTarget).lerp(finaleTarget, t);
-  setCameraFieldOfView(THREE.MathUtils.lerp(finaleStartFov, 48, t));
+  setCameraFieldOfView(THREE.MathUtils.lerp(finaleStartFov, finaleFov, t));
   camera.lookAt(cameraTarget);
   if (elapsed >= 4.25 && !finaleCardShown) {
     finaleCardShown = true;
@@ -1812,6 +1857,7 @@ function updateIntroCamera(now) {
 // 窗口缩放时同步相机宽高比与渲染尺寸
 function handleResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
+  if (finaleStartedAt !== undefined) frameWholeGarden();
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
@@ -1853,6 +1899,7 @@ let backgroundMusicSource;
 let musicPlayedFor;
 let audioContext;
 let audioGain;
+let introTone;
 let soundEnabled = true;
 
 function updateSoundButton() {
@@ -1868,7 +1915,7 @@ async function loadGameSound(name) {
   return audioContext.decodeAudioData(await response.arrayBuffer());
 }
 
-function playGameSound(buffer, volume, rate = 1, fadeIn = 0, delay = 0) {
+function playGameSound(buffer, volume, { rate = 1, fadeIn = 0, fadeOut = 0, delay = 0, output = audioGain } = {}) {
   const source = audioContext.createBufferSource();
   const level = audioContext.createGain();
   source.buffer = buffer;
@@ -1880,8 +1927,13 @@ function playGameSound(buffer, volume, rate = 1, fadeIn = 0, delay = 0) {
   } else {
     level.gain.value = volume;
   }
+  if (fadeOut > 0) {
+    const endTime = startTime + buffer.duration / rate;
+    level.gain.setValueAtTime(volume, Math.max(startTime + fadeIn, endTime - fadeOut));
+    level.gain.linearRampToValueAtTime(0, endTime);
+  }
   source.connect(level);
-  level.connect(audioGain);
+  level.connect(output);
   source.start(startTime);
   return source;
 }
@@ -1894,8 +1946,9 @@ function startBackgroundMusic() {
 
   stopBackgroundMusic();
   musicPlayedFor = phase;
-  const source = playGameSound(backgroundMusicBuffer, introActive ? 0.18 : 0.065,
-    introActive ? 0.86 : 1, introActive ? 0.65 : 0.9);
+  const source = introActive
+    ? playGameSound(backgroundMusicBuffer, 0.23, { output: introTone, fadeIn: 0.55, fadeOut: 1.6 })
+    : playGameSound(backgroundMusicBuffer, 0.065, { fadeIn: 0.9 });
   backgroundMusicSource = source;
   source.onended = () => {
     if (backgroundMusicSource === source) backgroundMusicSource = undefined;
@@ -1918,6 +1971,12 @@ function enableGameAudio() {
       audioGain = audioContext.createGain();
       audioGain.connect(audioContext.destination);
       audioContext.addEventListener('statechange', updateSoundButton);
+      // garden.mp3 即 BGM_FullLoop.mp3 的原始录音；片头单独柔化高音。
+      introTone = audioContext.createBiquadFilter();
+      introTone.type = 'highshelf';
+      introTone.frequency.value = 1650;
+      introTone.gain.value = -5;
+      introTone.connect(audioGain);
       loadGameSound('garden').then((buffer) => {
         backgroundMusicBuffer = buffer;
         startBackgroundMusic();
@@ -1958,7 +2017,7 @@ function playVictorySound() {
   ];
   for (const { name, volume, rate, delay } of notes) {
     const buffer = noteBuffers.get(name);
-    if (buffer) playGameSound(buffer, volume, rate, 0, delay);
+    if (buffer) playGameSound(buffer, volume, { rate, delay });
   }
 }
 
@@ -2143,17 +2202,96 @@ function releaseAndJump() {
     character.position.z + plan.dir.z * plan.distance
   );
   jumpStartTime = performance.now();
+  trailStartedAt = jumpStartTime;
+  trailDirection.copy(plan.dir);
   jumping = true;
   faceLandingTile(plan.target ?? getTargetPlatform());
+}
+
+// 只取这一跳最近的一小段弧线，接在刺猬背后，首尾细、中段微亮。
+const trailLife = 175;
+const trailSegments = 20;
+const trailGeometry = new THREE.BufferGeometry();
+const trailPositions = new THREE.Float32BufferAttribute(new Float32Array((trailSegments + 1) * 6), 3)
+  .setUsage(THREE.DynamicDrawUsage);
+const trailUV = [], trailIndices = [];
+for (let row = 0; row <= trailSegments; row++) {
+  const u = row / trailSegments, i = row * 2;
+  trailUV.push(u, -1, u, 1);
+  if (row < trailSegments) trailIndices.push(i, i + 1, i + 2, i + 1, i + 3, i + 2);
+}
+trailGeometry.setAttribute('position', trailPositions);
+trailGeometry.setAttribute('uv', new THREE.Float32BufferAttribute(trailUV, 2));
+trailGeometry.setIndex(trailIndices);
+const trailMaterial = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true,
+  uniforms: { fade: { value: 0 } },
+  vertexShader: `
+    varying vec2 trailUV;
+    void main() {
+      trailUV = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+    }`,
+  fragmentShader: `
+    uniform float fade;
+    varying vec2 trailUV;
+    void main() {
+      float edge = abs(trailUV.y);
+      float core = 1. - smoothstep(.04, .46, edge);
+      float glow = 1. - smoothstep(.15, 1., edge);
+      float along = smoothstep(0., .73, trailUV.x) * (1. - smoothstep(.88, 1., trailUV.x));
+      gl_FragColor = vec4(1., .985, .96, fade * along * (.52 * core + .24 * glow));
+      #include <colorspace_fragment>
+    }`,
+});
+const jumpTrail = new THREE.Mesh(trailGeometry, trailMaterial);
+jumpTrail.frustumCulled = false;
+jumpTrail.visible = false;
+scene.add(jumpTrail);
+const trailPoint = new THREE.Vector3();
+const trailDirection = new THREE.Vector3();
+const trailTangent = new THREE.Vector3(), trailSide = new THREE.Vector3();
+let trailStartedAt;
+
+function pointOnJump(out, t) {
+  out.lerpVectors(jumpFrom, jumpTo, t);
+  out.y += C.弧高 * C.抛物线系数 * t * (1 - t);
+  return out;
+}
+
+function updateJumpTrail(now) {
+  if (trailStartedAt === undefined) return;
+  const duration = C.滞空秒 * N.毫秒每秒;
+  const elapsed = Math.max(0, now - trailStartedAt);
+  if (elapsed >= duration + trailLife) {
+    jumpTrail.visible = false;
+    trailStartedAt = undefined;
+    return;
+  }
+  const first = Math.max(0, elapsed - trailLife) / duration;
+  const last = Math.min(1, elapsed / duration);
+  jumpTrail.visible = last > first;
+  trailMaterial.uniforms.fade.value = THREE.MathUtils.smoothstep(elapsed, 0, 62)
+    * (1 - THREE.MathUtils.smoothstep(elapsed, duration, duration + trailLife));
+  for (let row = 0; row <= trailSegments; row++) {
+    const u = row / trailSegments, t = THREE.MathUtils.lerp(first, last, u);
+    pointOnJump(trailPoint, t).addScaledVector(trailDirection, -C.角色身高 * .46);
+    trailPoint.y += C.角色身高 * .38;
+    trailTangent.subVectors(jumpTo, jumpFrom);
+    trailTangent.y += C.弧高 * C.抛物线系数 * (1 - 2 * t);
+    const width = C.角色身高 * (.016 + .071 * Math.sin(Math.PI * u));
+    trailSide.subVectors(camera.position, trailPoint).cross(trailTangent).normalize().multiplyScalar(width);
+    trailPositions.setXYZ(row * 2, trailPoint.x - trailSide.x, trailPoint.y - trailSide.y, trailPoint.z - trailSide.z);
+    trailPositions.setXYZ(row * 2 + 1, trailPoint.x + trailSide.x, trailPoint.y + trailSide.y, trailPoint.z + trailSide.z);
+  }
+  trailPositions.needsUpdate = true;
 }
 
 // 每帧推进跳跃轨迹，到时间后交给落点判定
 function updateJump(now) {
   if (!jumping) return;
   const t = Math.min((now - jumpStartTime) / (C.滞空秒 * N.毫秒每秒), N.一);
-  character.position.x = jumpFrom.x + (jumpTo.x - jumpFrom.x) * t;
-  character.position.z = jumpFrom.z + (jumpTo.z - jumpFrom.z) * t;
-  character.position.y = THREE.MathUtils.lerp(jumpFrom.y, jumpTo.y, t) + C.弧高 * C.抛物线系数 * t * (N.一 - t);
+  pointOnJump(character.position, t);
   if (t >= N.一) {
     jumping = false;
     checkLanding();
@@ -2445,6 +2583,8 @@ function updateFallSink(now) {
 
 // 回到城堡正门：清掉蓄力、跳跃、失败、痕迹与灯光状态
 function resetLevel() {
+  trailStartedAt = undefined;
+  jumpTrail.visible = false;
   victoryLayer.hidden = true;
   rewards.startRun();
   resetGlowStars();
@@ -2611,6 +2751,10 @@ function animate(now) {
   const finaleLight = finaleStartedAt === undefined ? 0
     : smoothstep(Math.min(1, (now - finaleStartedAt) / 2_750));
   gardenLighting.finale.value = 0.92 * finaleLight;
+  scene.fog.density = C.雾密度 * (1 - .54 * finaleLight);
+  updateRearGarden(now * 0.001);
+  expandedGarden.update();
+  updateJumpTrail(now);
   updateGardenAtmosphere(now, Math.max(currentIndex / (platforms.length - 1) * 0.58, finaleLight));
   updateHUD();
   if (introActive && showGardenThroughDoor) {

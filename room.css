@@ -1,0 +1,100 @@
+:root{color-scheme:light;--walnut:#382d39;--ink:#473541;--sand:#f6eddf;--gold:#d2b68b;font-family:"Songti SC","STSong","Iowan Old Style",Georgia,serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%}body{height:100dvh;min-height:420px;display:grid;grid-template-rows:minmax(230px,1fr) auto;background:#d7b196;color:var(--ink)}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px clamp(16px,4vw,64px)}
+.roomHeader, #stage { grid-area: 1 / 1; }
+.roomHeader {
+  --headerType: "Bricolage Grotesque", "Yuanti SC", "YouYuan", "Arial Rounded MT Bold", "PingFang SC", system-ui, sans-serif;
+  position: relative; align-self: start; z-index: 1; gap: 12px;
+  padding: clamp(8px, 1.4vw, 18px) clamp(14px, 2.7vw, 42px);
+  pointer-events: none;
+}
+.brand, .tools, .actions { display: flex; align-items: center; gap: 12px; }
+.brand { position: relative; isolation: isolate; gap: 7px; min-width: 0; }
+.brand::before {
+  content: ""; position: absolute; z-index: -1; inset: -40% -15% -48% -18%;
+  background: radial-gradient(ellipse, #fff4dff2 0%, #fff0d9bf 38%, #fff3dd66 54%, transparent 74%);
+}
+.bookEmblem { display: block; flex: none; width: clamp(43px, 5vw, 62px); filter: drop-shadow(0 1px 1px #ffefd9); }
+.brandTitle {
+  font: 900 clamp(25px, 3.3vw, 39px)/1.25 var(--headerType); white-space: nowrap;
+  color: #604353;
+}
+#brandLetters { display: inline-flex; align-items: baseline; gap: .035em; }
+#brandLetters > span {
+  display: inline-block; transform: translateY(.035em) rotate(-5deg);
+  -webkit-text-stroke: 2.4px #fff1d6; paint-order: stroke fill;
+  text-shadow: 0 1.5px #fff0d6, 0 2.5px #b8957e, 0 3px 4px #5d414d36;
+}
+#brandLetters > :nth-child(2) { font-size: .84em; transform: translateY(-.035em) rotate(3deg); color: #955744; }
+#brandLetters > :nth-child(3) { font-size: 1.08em; transform: translateY(-.025em) rotate(-3deg); color: #815627; }
+#brandLetters > :nth-child(4) { font-size: .88em; transform: translateY(.03em) rotate(3deg); }
+#brandLetters > :nth-child(5) { font-size: .96em; transform: translateY(-.055em) rotate(-3deg); color: #426a61; }
+html:lang(en) .brandTitle { font-size: clamp(20px, 2.9vw, 35px); }
+html:lang(en) #brandLetters { gap: .16em; }
+html:lang(en) #brandLetters > :first-child { font-size: .64em; transform: translateY(-.18em) rotate(-7deg); }
+html:lang(en) #brandLetters > :nth-child(2) { font-size: 1.08em; color: #815627; }
+html:lang(en) #brandLetters > :nth-child(3) { font-size: .88em; color: #674557; }
+html:lang(en) #brandLetters > :nth-child(4) { font-size: 1em; color: #426a61; }
+.roomSrOnly {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+button,select { font: inherit; cursor: pointer; }
+button:focus-visible,select:focus-visible { outline: 3px solid #cc855a; outline-offset: 3px; }
+.tools { flex: none; gap: 8px; font: 600 13px/1.2 var(--headerType); }
+.tools button, .tools select {
+  border: 1px solid #9a776666; border-radius: 20px; color: #573f45;
+  background: #fff4e2f2; box-shadow: 0 2px 5px #51384526, inset 0 1px #fffaf0; min-height: 34px; pointer-events: auto;
+}
+.tools button:hover, .tools select:hover { background: #fff9eb; }
+.tools :focus-visible { outline-color: #805137; }
+.tools svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tools button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 5px 10px; }
+.tools button svg { width: 14px; height: 14px; }
+.languagePick { display: flex; position: relative; align-items: center; }
+.languagePick select { appearance: none; -webkit-appearance: none; padding: 5px 23px 5px 32px; }
+.languagePick option { background: #fff4e3; color: #463548; }
+.worldMark { position: absolute; width: 17px; height: 17px; left: 10px; pointer-events: none; color: #806344; }
+.languagePick::after {
+  content: ""; width: 5px; height: 5px; position: absolute; right: 10px; top: 42%;
+  border: solid #7b5a53; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none;
+}
+@media (max-width: 530px) {
+  .roomHeader { padding: 5px 10px 6px; gap: 5px; }
+  .brand { gap: 4px; }
+  .tools { gap: 4px; font-size: 12px; }
+  .tools #homeLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tools button { width: 32px; padding-inline: 0; }
+  .languagePick select { padding-inline: 26px 18px; }
+  .worldMark { left: 7px; width: 14px; height: 14px; }
+  .languagePick::after { right: 8px; }
+}
+@media (max-width: 390px) {
+  html:lang(en) .bookEmblem { width: 32px; }
+  html:lang(en) .brandTitle { font-size: 18px; }
+}
+@keyframes bookGlimmer { 0%,100% { opacity: 1; } 50% { opacity: .48; } }
+@media (prefers-reduced-motion: no-preference) {
+  .bookSpark { animation: bookGlimmer 2.2s ease-in-out 1; }
+}
+main{position:relative;min-height:0;overflow:hidden;background:#c8aaa1}canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+#loading{position:absolute;inset:0;display:grid;place-content:center;color:#f9eadb;background:#443846e8;font-size:17px}
+.angle{position:absolute;bottom:12px;right:clamp(12px,3vw,44px);background:#3c3140db;color:#fff2d9;border:1px solid #bda486;border-radius:18px;font:14px system-ui;padding:7px 13px}.angle:before{content:"↻";font-size:16px;margin-right:5px}
+footer{background:var(--sand);border-top:3px solid #c4a787;min-height:102px;box-shadow:0 -2px 12px #4b31351f;z-index:1}
+h1,p{margin:0}h1{font-size:clamp(22px,3vw,34px);line-height:1.28;letter-spacing:.045em}p{margin-top:4px;font-size:clamp(14px,1.6vw,17px);line-height:1.53}.actions{gap:8px;flex-wrap:wrap}.actions button{font-weight:600;white-space:nowrap;border:1px solid #ae9286;background:#fcf7ee;color:#543e49;padding:10px 16px;border-radius:21px;font-size:15px}.actions button:hover{background:#ecdbcf}.actions .primary{background:#634757;color:#fff4df;border-color:#634757}.actions .primary:hover{background:#79576a}#shelf button:before{content:"";display:inline-block;width:8px;height:8px;background:#98627a;border-radius:50%;margin-right:6px}#shelf button:nth-child(2):before{background:#64876d}#shelf button:nth-child(3):before{background:#b77061}[hidden]{display:none!important}
+@media(max-width:760px){footer{flex-wrap:wrap;gap:10px;padding-block:12px}.actions button{padding:7px 13px}}@media(max-width:420px){.actions{gap:4px}.actions button{font-size:14px;padding:8px 9px}footer{padding-inline:12px}}
+#gardenGame{position:fixed;inset:0;z-index:20;width:100%;height:100%;border:0;background:#2c273d}
+#play:not([hidden]){animation:arrive .32s ease-out both}@keyframes arrive{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){#play{animation:none}}
+
+#play.story-entry {
+  padding: 14px 38px;
+  border: 1px solid #fbddae80;
+  border-radius: 2rem;
+  background: linear-gradient(135deg, #4b3a42, #302439);
+  box-shadow: 0 4px 30px #e7c68e26, inset 0 1px #ffffff30;
+  color: #fff1da;
+  font: 400 18px "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  letter-spacing: .09em;
+}
+#play.story-entry:hover { background: linear-gradient(135deg, #624d55, #3d2c47); }
+#play.story-entry:focus-visible { outline: 2px solid #e7c68e; outline-offset: 3px; }

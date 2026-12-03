@@ -570,9 +570,12 @@ window.CONFIG = {
   }
   :root { --story-serif: "Songti SC","STSong",Georgia,serif; }
 #gardenWhisper {
-  position: fixed; left: clamp(24px, 7vw, 110px); bottom: max(90px, 16vh);
+  position: fixed; left: 50%;
+  bottom: calc(var(--power-bottom) + var(--power-h) + var(--needle-pad) + 10px);
+  transform: translateX(-50%); max-width: min(26em, 62vw); text-align: center;
+  width: max-content;
   z-index: 3; pointer-events: none; margin: 0; padding: .3em .1em;
-  font: 500 clamp(19px, 2.1vw, 30px)/1.6 var(--story-serif); letter-spacing: .09em;
+  font: 500 clamp(17px, 1.65vw, 23px)/1.55 var(--story-serif); letter-spacing: .07em;
   color: #fff4dd; text-shadow: 0 1px 4px #221b28, 0 2px 14px #201927;
   opacity: 0; transition: opacity 600ms ease;
 }
@@ -584,6 +587,7 @@ window.CONFIG = {
 
   #failLayer #failText { font: 500 clamp(21px,2.4vw,34px)/1.6 var(--story-serif); }
   body.show-help #introControls { display: block; }
+  body.show-help #gardenWhisper, body:has(.rewardBell[aria-expanded="true"]) #gardenWhisper { visibility: hidden; }
   body.show-help :is(#glowHUD, #hudBox) { visibility: hidden; }
   @media (max-width: 740px) {
     .gameMenu { left: 9px; top: 10px; gap: 6px; }
@@ -717,7 +721,7 @@ import { GlowRewards, GlowHUD, updateExchangeControl } from './rewards.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-import { victoryCelebration } from './star-finale.js?v=garden-fireworks';
+import { victoryCelebration } from './star-finale.js?v=burst-audio';
 import { language, t } from './story-text.js?v=garden-fireworks';
 
 const sceneStatus = document.getElementById('sceneStatus');
@@ -2072,6 +2076,8 @@ const displayControls = document.getElementById('displayControls');
 const soundButton = document.getElementById('soundButton');
 const tileNotes = ['c5', 'd5', 'f5', 'g5', 'f5', 'd5', 'g5', 'a5'];
 const noteBuffers = new Map();
+let fireworksBuffer;
+let fireworkVoice;
 let backgroundMusicBuffer;
 let backgroundMusicSource;
 let musicPlayedFor;
@@ -2157,6 +2163,7 @@ function enableGameAudio() {
       introTone.frequency.value = 1650;
       introTone.gain.value = -5;
       introTone.connect(audioGain);
+      loadGameSound('fireworks').then(buffer => { fireworksBuffer = buffer; }).catch(console.warn);
       loadGameSound('garden').then((buffer) => {
         backgroundMusicBuffer = buffer;
         startBackgroundMusic();
@@ -2185,6 +2192,36 @@ function playLandingSound(grid) {
     : tileNotes[(grid - 2) % tileNotes.length];
   const buffer = noteBuffers.get(note);
   if (buffer) playGameSound(buffer, milestone ? 0.46 : 0.36);
+}
+
+// The original recording is a continuous barrage. Cue its attack at the first
+// visible burst and fade its crackle as the last trails disappear.
+function syncFireworkSound(elapsed, stage) {
+  const offset = stage ? elapsed - stage.firstBurst : -1;
+  const audible = offset >= 0 && soundEnabled && fireworksBuffer && audioContext?.state === 'running';
+  const now = audioContext?.currentTime ?? 0;
+  if (fireworkVoice) {
+    if (audible && Math.abs(now - fireworkVoice.origin - offset) < 0.20) return;
+    fireworkVoice.source.stop();
+    fireworkVoice = undefined;
+  }
+  if (!audible) return;
+  const cue = 6.46 + offset;
+  const remaining = Math.min(stage.duration - elapsed, fireworksBuffer.duration - cue);
+  if (remaining <= 0) return;
+  const source = audioContext.createBufferSource();
+  source.buffer = fireworksBuffer;
+  const level = audioContext.createGain();
+  const fade = 1.6;
+  const attack = Math.min(.025, remaining / 2);
+  level.gain.setValueAtTime(0, now);
+  level.gain.linearRampToValueAtTime(.40 * Math.min(1, (remaining - attack) / fade), now + attack);
+  if (remaining > fade + attack) level.gain.setValueAtTime(.40, now + remaining - fade);
+  level.gain.linearRampToValueAtTime(0, now + remaining);
+  source.connect(level).connect(audioGain);
+  source.onended = () => { source.disconnect(); level.disconnect(); };
+  source.start(now, cue, remaining);
+  fireworkVoice = { source, origin: now - offset };
 }
 
 function playVictorySound() {
@@ -2233,7 +2270,7 @@ function showSettlement() {
 function showStarCelebration() {
   victoryLayer.hidden = true;
   try {
-    celebration ??= victoryCelebration(renderer,scene,camera,boardCenter,showSettlement);
+    celebration ??= victoryCelebration(renderer,scene,camera,boardCenter,showSettlement,syncFireworkSound);
     celebration.open();
   } catch (error) {
     console.warn('烟花暂时不可用',error);
@@ -2277,8 +2314,8 @@ function getFarPlatform() {
   const near = getTargetPlatform();
   const far = platforms[currentIndex + N.二];
   const nextGrid = currentIndex + N.二;
-  // 开局先跳到第一块花砖，点灯和开花也须落到对应格上。
-  if (!far || currentIndex === N.零 || nextGrid === C.亮灯格 || nextGrid === C.开花格) return undefined;
+  // 点灯和开花须落到对应格上。
+  if (!far || nextGrid === C.亮灯格 || nextGrid === C.开花格) return undefined;
   const here = platforms[currentIndex].pos;
   // 只在同一条直道开放远跳，避免斜穿转角。
   const aligned = (here.x === near.pos.x && near.pos.x === far.pos.x)

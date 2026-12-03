@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>魔法绘本屋</title><link rel="stylesheet" href="./room.css?v=treasure-cabinet-1"><link rel="icon" href="data:,">
+<title>魔法绘本屋</title><link rel="stylesheet" href="./room.css?v=team-roster"><link rel="icon" href="data:,">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head>
 <body data-room="shelf">
 <svg class="defs" aria-hidden="true"><defs>
@@ -84,6 +84,7 @@
   </div><div id="loading" role="status">正在打开绘本屋…</div>
 </section>
 <footer>
+  <button id="teamTab" type="button" aria-haspopup="dialog" hidden><img src="./assets/leaf-seal.svg" alt=""><span id="teamLabel">谁做了这本书？</span></button>
   <div id="shelfSwitch" role="group" hidden>
     <button type="button" data-page="stories" aria-pressed="true">故事书架</button>
     <button type="button" data-page="treasures" aria-pressed="false">宝物柜</button>
@@ -91,4 +92,19 @@
   <div id="actions" hidden><button id="play" class="primary" type="button"></button></div>
   <button id="angle" hidden type="button">转一转</button>
 </footer></main>
-<script type="module" src="./bookroom.js?v=castle-frame"></script></body></html>
+<audio id="shelfMusic" preload="none" loop src="./assets/audio/first-snow.mp3"></audio>
+<dialog id="teamCard" aria-labelledby="teamTitle">
+  <article class="loanCard">
+    <img class="cardSeal" src="./assets/leaf-seal.svg" alt="">
+    <h2 id="teamTitle">一起种下这座花园的人</h2>
+    <dl id="teamMembers">
+      <dt lang="zh-Hans">陈靖怡</dt><dd data-hant="主程" data-en="Lead programmer">主程</dd>
+      <dt lang="zh-Hans">李斯瑜</dt><dd data-hant="美術建模" data-en="3D art and modeling">美术建模</dd>
+      <dt lang="zh-Hans">湛钧皓</dt><dd data-hant="敘事和獎勵系統" data-en="Narrative and reward systems">叙事和奖励系统</dd>
+      <dt lang="zh-Hans">伍枫彦</dt><dd data-hant="音效文案" data-en="Sound effects and copywriting">音效文案</dd>
+    </dl>
+    <form method="dialog"><button id="closeCard" type="submit">收好借书卡</button></form>
+    <small class="musicCredit">♫ <a href="https://www.scottbuckley.com.au/library/first-snow/" target="_blank" rel="noopener">First Snow · Scott Buckley</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small>
+  </article>
+</dialog>
+<script type="module" src="./bookroom.js?v=letter-audio"></script></body></html>

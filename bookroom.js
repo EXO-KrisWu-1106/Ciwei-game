@@ -42,6 +42,14 @@ function setHeading(m){
  red.textContent=parts[1];
  heading.replaceChildren(document.createTextNode(parts[0]),red);
 }
+const cardText={
+ 'zh-Hans':['谁做了这本书？','一起种下这座花园的人','收好借书卡'],
+ 'zh-Hant':['誰做了這本書？','一起種下這座花園的人','收好借書卡'],
+ en:['Who made this book?','The people who planted this garden','Put the card back']
+};
+const teamRoles=document.querySelectorAll('#teamMembers dd');
+for(const role of teamRoles)role.dataset.hans=role.textContent;
+by('teamTab').onclick=()=>by('teamCard').showModal();
 function ui(){
  const m=messages[lang],w=m[story];document.documentElement.lang=lang;document.title=m.brand;by('lang').value=lang;
  const cabinet=cabinetText[lang],inCabinet=shelfPage==='treasures',inDetail=Boolean(story||inspectedTreasure);
@@ -55,6 +63,11 @@ function ui(){
   view.setAttribute('aria-label',inspectedTreasure?cabinet[inspectedTreasure]:cabinet.treasures);
   by('home').textContent=cabinet.back;
  }
+ const [label,title,close]=cardText[lang];
+ by('teamLabel').textContent=label;by('teamTitle').textContent=title;
+ for(const role of teamRoles)role.textContent=lang==='en'?role.dataset.en:lang==='zh-Hant'?role.dataset.hant:role.dataset.hans;
+ by('closeCard').textContent=close;
+ by('teamTab').hidden=inDetail||inCabinet||!loading.hidden;
  by('home').hidden=!inDetail;
  by('shelf').hidden=inDetail;by('actions').hidden=!story;
  by('shelfSwitch').hidden=inDetail||!loading.hidden;
@@ -230,7 +243,18 @@ async function openRoom(){
    yaw=.12;pitch=.31;angleIndex=0;moving=null;reset(null);
   };
  }
+ const shelfMusic=by('shelfMusic');
+ const shelfVolume=.14;
+ function stopShelfMusic(){
+  shelfMusic.pause();
+  shelfMusic.currentTime=0;
+ }
+ window.addEventListener('pagehide',stopShelfMusic);
  function selectItem(index){
+  if(shelfPage==='stories'&&shelfMusic.paused){
+   shelfMusic.volume=shelfVolume;
+   shelfMusic.play().catch(()=>{});
+  }
   if(shelfPage==='stories'){reset(stories[index]);return}
   inspectedTreasure=treasures[index];over=-1;focused=-1;
   ui();redraw();by('home').focus({preventScroll:true});
@@ -278,6 +302,7 @@ async function openRoom(){
  }
  function leaveGarden(){
   if(!gardenFrame)return;
+  stopShelfMusic();
   gardenFrame.remove();gardenFrame=null;gardenHandlesExit=false;
   for(const el of document.querySelectorAll('header,main'))el.inert=false;
   if(window.gardenAudioContext){window.gardenAudioContext.close().catch(()=>{});window.gardenAudioContext=null}
@@ -290,7 +315,7 @@ async function openRoom(){
  });
  window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==gardenFrame?.contentWindow)return;
-  if(event.data==='garden:exit-ready'){gardenHandlesExit=true;return}
+  if(event.data==='garden:exit-ready'){stopShelfMusic();gardenHandlesExit=true;return}
   if(event.data!=='garden:bookshelf')return;
   const url=new URL(location.href);url.hash='';url.searchParams.delete('story');url.searchParams.set('lang',lang);
   history.replaceState(null,'',url);leaveGarden();

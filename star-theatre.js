@@ -229,7 +229,8 @@ export function createStarTheatre(renderer,garden,view,gardenCenter){
     renderer.render(garden,view);
   }
   const duration=Math.max(...show.map(b=>b.time+b.flight+b.life*1.04))+1;
-  return {paint,duration,dispose(){
+  const firstBurst = Math.min(...show.map(b => b.time + b.flight));
+  return {paint,duration,firstBurst,dispose(){
     garden.remove(stage);
     stage.traverse(object=>{object.geometry?.dispose();object.material?.dispose();});
     stage.clear();

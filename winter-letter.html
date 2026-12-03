@@ -29,6 +29,8 @@ h1,h2,.brand,.plain,.action,.ghost,.openLink,.copy,.treeCopy,.treeCopy textarea,
 .sheet{width:min(704px,100%);padding-block:22px}.sheet:before{background:linear-gradient(#fffdf4,#fff8e8)}
 .sheet:after{background:linear-gradient(#e6d8bf,#fff7e6 3%,#fffaed 66%,#fcf4df)}
 .signature{color:#955244}
+.signature .ink::after{content:"";display:inline-block;width:1.4em;height:1.4em;margin-inline-start:.35em;vertical-align:-.28em;background:url("./assets/leaf-seal.svg") center/contain no-repeat;visibility:hidden;animation:none}
+.signature .ink.signed::after{visibility:visible}
 .letterHead h2{color:#445c94;transform:rotate(-2deg);font-size:clamp(28px,3.2vw,38px)}
 .letterHead{padding-bottom:3px;margin-bottom:12px}.letterActions{margin-top:12px}
 .action,.ghost{font-size:19px;padding:6px 20px}.action{background:#455f93;border-color:#3a537d;box-shadow:0 2px #304363}.action:hover{background:#506da4}
@@ -284,6 +286,72 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <script>
 const by=id=>document.getElementById(id);
 const screens=['sealed','letter'];
+// Continue the same recording through the envelope when launched from the shelf.
+const fromShelf=new URLSearchParams(location.search).get('from')==='book' &&
+  parent!==window && document.referrer && new URL(document.referrer).origin===location.origin;
+const letterMusic=(fromShelf && parent.document.getElementById('shelfMusic')) || new Audio('./assets/audio/first-snow.mp3');
+let penContext,penBuffer,penLoad,penVoice,penLevel,penStarted,penOffset=0;
+let volumeTimer,entering=false;
+function fadeMusic(target,ms){
+  clearInterval(volumeTimer);
+  const start=performance.now(),from=letterMusic.volume;
+  volumeTimer=setInterval(()=>{
+    const t=Math.min(1,(performance.now()-start)/ms);
+    letterMusic.volume=from+(target-from)*t;
+    if(t===1)clearInterval(volumeTimer);
+  },32);
+}
+function startLetterAudio(){
+  if(letterMusic.paused){
+    letterMusic.volume=0;
+    letterMusic.loop=true;
+    letterMusic.play().catch(()=>{});
+  }
+  fadeMusic(.105,1200);
+  const Engine=window.AudioContext||window.webkitAudioContext;
+  if(!Engine)return;
+  penContext??=new Engine();
+  penContext.resume().catch(()=>{});
+  // Public-domain field recording: Pencil Scratchings by gypsygirl (Wikimedia Commons).
+  if(!penLoad)penLoad=fetch('./assets/audio/letter-pencil.wav')
+    .then(response=>{if(!response.ok)throw Error('Pencil recording unavailable');return response.arrayBuffer()})
+    .then(bytes=>penContext.decodeAudioData(bytes))
+    .then(buffer=>{penBuffer=buffer})
+    .catch(()=>{penLoad=null});
+}
+function liftPen(){
+  if(!penVoice)return;
+  const now=penContext.currentTime;
+  penOffset=(penOffset+now-penStarted)%penBuffer.duration;
+  penLevel.gain.cancelScheduledValues(now);
+  penLevel.gain.setTargetAtTime(0,now,.008);
+  penVoice.stop(now+.04);
+  penVoice=null;
+}
+function writeSound(character){
+  if(document.hidden||/[\s\p{P}]/u.test(character)){liftPen();return}
+  if(penVoice||!penBuffer||penContext?.state!=='running')return;
+  const source=penContext.createBufferSource(),level=penContext.createGain();
+  source.buffer=penBuffer;source.loop=true;
+  penStarted=penContext.currentTime;
+  level.gain.setValueAtTime(0,penStarted);
+  level.gain.linearRampToValueAtTime(.40,penStarted+.035);
+  source.connect(level).connect(penContext.destination);
+  source.onended=()=>{source.disconnect();level.disconnect()};
+  source.start(penStarted,penOffset);
+  penVoice=source;penLevel=level;
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)liftPen()});
+function stopLetterAudio(){
+  liftPen();
+  clearInterval(volumeTimer);
+  letterMusic.pause();
+  if(letterMusic.readyState)letterMusic.currentTime=0;
+}
+window.addEventListener('pagehide',()=>{
+  stopLetterAudio();
+  if(penContext){penContext.close().catch(()=>{});penContext=null;penBuffer=null;penLoad=null;}
+});
 const lessMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const lines=[
   '做这座花园的时候，我们总会想起一些不太想出门的日子。那时候，要是有个朋友肯坐在旁边，<mark>陪我们看看窗外</mark>，就已经很好了。',
@@ -309,6 +377,7 @@ const rows=lines.map((markup,i)=>{
   return {ink,text,parts};
 });
 function reveal(row,count){
+  if(row===rows[rows.length-1])row.ink.classList.toggle('signed',count===row.text.length);
   for(const {node,source} of row.parts){
     const visible=source.slice(0,Math.max(0,count));
     if(node.data!==visible)node.data=visible;
@@ -324,6 +393,7 @@ function show(id){
   window.scrollTo(0,0);
 }
 function reset(focus=true){
+  if(focus)stopLetterAudio();
   show('sealed');by('sealed').classList.remove('opening');by('parcel').disabled=false;by('openLink').disabled=false;
   by('letter').classList.remove('grew','unfold');rows.forEach(row=>{reveal(row,0);row.ink.classList.remove('pen')});
   by('go').hidden=true;by('skip').hidden=false;
@@ -331,7 +401,7 @@ function reset(focus=true){
 }
 function readAll(){
   if(view!=='letter')return;
-  clearTimeout(timer);rows.forEach(row=>{reveal(row,row.text.length);row.ink.classList.remove('pen')});
+  liftPen();clearTimeout(timer);rows.forEach(row=>{reveal(row,row.text.length);row.ink.classList.remove('pen')});
   by('letter').classList.add('grew');by('skip').hidden=true;by('go').hidden=false;
 }
 function typeLetter(){
@@ -340,15 +410,18 @@ function typeLetter(){
     if(active!==epoch||view!=='letter')return;
     const {ink,text:line}=rows[row];ink.classList.add('pen');
     reveal(rows[row],++idx);const last=line[idx-1];
+    writeSound(last);
     if(row===2&&idx===5)by('letter').classList.add('grew');
     let pause=/[。！？]/.test(last)?290:/[，、——]/.test(last)?145:54;
-    if(idx===line.length){ink.classList.remove('pen');row++;idx=0;pause+=210;}
+    if(idx===line.length){liftPen();ink.classList.remove('pen');row++;idx=0;pause+=210;}
     if(row===rows.length)readAll();else timer=setTimeout(tick,pause);
   }
   tick();
 }
 function openLetter(){
   if(view!=='sealed'||by('parcel').disabled)return;
+  penOffset=0;
+  startLetterAudio();
   by('parcel').disabled=true;by('openLink').disabled=true;by('sealed').classList.add('opening');
   timer=setTimeout(()=>{show('letter');by('letter').classList.add('unfold');by('dear').focus({preventScroll:true});
     if(lessMotion.matches)readAll();else timer=setTimeout(typeLetter,720);
@@ -358,12 +431,17 @@ by('parcel').onclick=by('openLink').onclick=openLetter;by('reset').onclick=()=>r
 by('skip').onclick=()=>{readAll();by('go').focus({preventScroll:true})};
 const params=new URLSearchParams(location.search);
 function leaveLetter(){
+  clearTimeout(timer);stopLetterAudio();
   if(params.get('from')==='book' && window.parent!==window)window.parent.postMessage('garden:bookshelf',location.origin);
   else location.replace('./?lang='+encodeURIComponent(params.get('lang')||'zh-Hans'));
 }
 by('leaveLetter').onclick=leaveLetter;
 by('go').onclick=()=>{
- const game=new URL('./garden.html',location.href);game.search=location.search;game.searchParams.set('intro','1');location.replace(game.href);
+ if(entering)return;
+ entering=true;by('go').disabled=true;by('reset').disabled=true;
+ fadeMusic(0,280);
+ const game=new URL('./garden.html',location.href);game.search=location.search;game.searchParams.set('intro','1');
+ setTimeout(()=>{stopLetterAudio();location.replace(game.href);},300);
 };
 reset(false);
 </script></body></html>

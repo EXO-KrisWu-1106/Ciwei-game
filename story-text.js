@@ -1,6 +1,16 @@
 const requested = new URLSearchParams(location.search).get('lang');
 export const language = ['zh-Hans','zh-Hant','en'].includes(requested) ? requested : 'zh-Hans';
 const text = {
+  "把勇气送上夜空":["把勇氣送上夜空", "Send your courage into the stars"],
+  "点亮烟花":["點亮煙花","Light the fireworks"],
+  "跳过庆典":["跳過慶典", "Skip celebration"],
+  "留一句鼓励":["留一句鼓勵", "Leave a kind word"],
+  "保存这句话":["儲存這句話", "Save message"],
+  "给小刺猬一句鼓励":["給小刺蝟一句鼓勵", "A kind word for Hedgehog"],
+  "再看一次烟花":["再看一次煙花", "Watch the fireworks again"],
+  "谢谢你，陪我走了这么远。":["謝謝你，陪我走了這麼遠。", "Thank you for coming this far with me."],
+  "你的鼓励已经收好啦。":["你的鼓勵已經收好啦。", "Your kind words have been saved."],
+  "庆典预览":["慶典預覽", "Celebration preview"],
   '勇气的魔法':['勇氣的魔法','The Magic of Courage'],
   '玩法':['玩法','How to play'],
   '路线进度':['路線進度','Progress'],

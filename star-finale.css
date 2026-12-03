@@ -1,0 +1,36 @@
+#starFinale[hidden], #victoryLayer[hidden], #victoryLayer [hidden]{display:none!important}
+body:is(.celebrating,.watchingPanorama) :is(.gameMenu,#glowHUD,#hint,#powerWrap,#gardenWhisper,#introControls,#failLayer),
+body:has(#victoryLayer:not([hidden])) :is(#hint,#powerWrap,#gardenWhisper,#failLayer),
+body.starPreview:has(#victoryLayer:not([hidden])) #glowHUD,
+body.starPreview #victoryRewardSummary{display:none}
+
+#starFinale{position:fixed;top:16px;right:20px;z-index:12}
+/* The invitation and settlement share the same overlay, card and button styles. */
+#victoryLayer {
+  color: #fff1da;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+}
+#victoryLayer .introEyebrow { font-family: system-ui, sans-serif; }
+#victoryLayer .glowSettlement { font-size: 1rem; font-variant-numeric: tabular-nums; }
+.victoryActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, 460px);
+  margin-inline: auto;
+}
+.victoryExchangeGroup { grid-column: 1 / -1; }
+.victoryActions .introPrimary { width: 100%; min-height: 46px; padding: 10px 16px; }
+@media (max-width: 440px) {
+  .victoryActions { gap: 9px; }
+  .victoryActions .introPrimary { font-size: 16px; padding-inline: 8px; }
+}
+#victoryLayer {position:fixed;z-index:20}
+body:has(#victoryLayer:not([hidden])) #glowHUD {display:none}
+body.starPreview #victoryLayer #victoryRewardSummary,body.starPreview .victoryExchangeGroup {display:none}
+#starSkip { padding: 6px 14px; border: 1px solid #b59c82; border-radius: 18px; cursor: pointer; background: #282334e3; color: #fff0d4; font: 13px/1.4 system-ui,sans-serif; }
+#starLetter { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 14px auto; }
+#starWords { box-sizing: border-box; width: min(100%, 20em); padding: 9px 14px; border: 1px solid #fbddae80; border-radius: 18px; background: #251c2b; color: inherit; font: inherit; }
+#starWords::placeholder { color: #dccfca; }
+#savedWishes { flex-basis: 100%; max-height: 5em; overflow: auto; text-align: left; overflow-wrap: anywhere; }
+#starMessage { color: #f2d69f; }

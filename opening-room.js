@@ -125,19 +125,18 @@ export function createOpeningRoom(loader) {
   const threshold = new THREE.Vector3(0.68, floorHeight, -0.08);
 
   // The GLB is a single mesh. Keep its paws intact while animating the body.
-  function updatePose(lean, glance, rising, approach, time) {
+  function updatePose(lean, glance, rising, approach, time, phase, walking) {
     seated.position.copy(seat).lerp(cushionEdge, rising).lerp(threshold, approach);
     seated.position.x += 0.045 * lean * (1 - rising);
-    const step = Math.sin(approach * Math.PI * 6);
-    const moving = Math.sin(approach * Math.PI);
-    seated.position.y += Math.abs(step) * moving * 0.028;
+    const step = Math.sin(phase);
+    seated.position.y += Math.abs(step) * walking * 0.018;
     seated.rotation.y = THREE.MathUtils.lerp(
       THREE.MathUtils.lerp(1.37, 1.72, glance), Math.PI / 2, rising
     );
     pose.rotation.x = (1 - rising) * (0.21 + 0.11 * lean - 0.27 * glance);
-    pose.rotation.z = step * 0.047 * moving;
+    pose.rotation.z = step * 0.034 * walking;
     pose.scale.y = 0.94 + 0.06 * rising + (1 - rising) * 0.006 * Math.sin(time * 2.4);
   }
 
-  return { scene, roomReady, seated, pose, updatePose };
+  return { scene, roomReady, seated, pose, cushionEdge, threshold, updatePose };
 }

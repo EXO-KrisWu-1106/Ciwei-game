@@ -290,8 +290,7 @@ window.CONFIG = {
   .starShortfall { margin: 5px 0 0; }
   #rewardNotice { margin: 0 0 8px; }
   .rewardBell:focus-visible, .glowExchange:focus-visible { outline: 2px solid #ffda82; outline-offset: 2px; }
-  body:has(#victoryLayer:not([hidden])) .gameMenu,
-  body:has(#victoryLayer:not([hidden])) .rewardTools { display: none; }
+  body:has(#victoryLayer:not([hidden])) .gameMenu { display: none; }
   body:has(#victoryLayer:not([hidden])) #glowHUD { z-index: 6; padding: 6px 10px; }
   .glowSettlement { margin: 0 0 12px; color: #f2d69f; font-size: 14px; }
   #failRewardSummary { margin: 0; }
@@ -379,7 +378,6 @@ window.CONFIG = {
     -webkit-backdrop-filter: blur(3px);
   }
   .introOverlay[hidden] { display: none; }
-  #victoryLayer { z-index: 5; color: #fff1da; }
   .introCard {
     position: relative;
     box-sizing: border-box;
@@ -426,57 +424,6 @@ window.CONFIG = {
   .introCard .introPrimary:focus-visible {
     outline: 2px solid #e7c68e;
     outline-offset: 3px;
-  }
-  #victoryLayer {
-    background: radial-gradient(ellipse at center, #29283832, #20192ba6);
-    color: #443329;
-    --paper: #fff0d3;
-    --ink: #443329;
-    --leaf: #34594b;
-    --rounded: ui-rounded, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-  }
-  #victoryLayer .introCard {
-    width: min(408px, 100%); padding: 18px clamp(18px, 4vw, 36px) 24px; isolation: isolate;
-    border: 2px solid #e4bc83; border-radius: 32px 28px 34px 26px;
-    background: radial-gradient(ellipse at 50% 9%, #fffbee, transparent 65%), var(--paper);
-    box-shadow: 0 5px #a97b59, 0 16px 44px #211a3655;
-    font-family: var(--rounded);
-  }
-  #victoryLayer .introCard::before {
-    inset: 6px; width: auto; height: auto; transform: none; border-radius: 25px 22px 27px 20px;
-    background: none; border: 1px dashed #c69e6a95; pointer-events: none; z-index: -1;
-  }
-  .victoryScene { display: block; width: min(218px, 82%); height: auto; margin: 0 auto 3px; }
-  #victoryLayer h2 {
-    color: var(--leaf); font: 750 clamp(24px, 3.8vw, 32px)/1.2 var(--rounded); text-wrap: balance;
-  }
-  #victoryLayer .introInstructions {
-    margin: 7px 0 12px; color: #695044; font: 500 15px/1.5 var(--rounded);
-  }
-  #victoryLayer .glowSettlement {
-    display: inline-block; max-width: 100%; margin: 0; padding: 7px 13px;
-    background: #f5ddb3; border-radius: 10px; color: #694421; font: 650 14px/1.4 var(--rounded);
-    font-variant-numeric: tabular-nums;
-  }
-  .victoryActions {
-    display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 9px; margin-top: 15px;
-  }
-  .victoryExchangeGroup { grid-column: 1 / -1; }
-  #victoryLayer .introPrimary {
-    width: 100%; min-height: 42px; padding: 8px; border: 1.5px solid #bc976c;
-    border-radius: 14px; color: var(--ink); background: #fff6e5; box-shadow: 0 2px #d4b68e;
-    font: 650 15px/1.4 var(--rounded); letter-spacing: .015em; text-wrap: balance;
-  }
-  #victoryLayer #victoryExchange { background: #f9e6ce; }
-  #victoryLayer #victoryReplay { color: #fff9ea; background: var(--leaf); border-color: #28493d; box-shadow: 0 2px #244539; }
-  #victoryLayer .introPrimary:enabled:hover { filter: brightness(.96); }
-  #victoryLayer .introPrimary:enabled:active { transform: translateY(1px); box-shadow: none; }
-  #victoryLayer .introPrimary:focus-visible { outline: 3px solid #a95627; outline-offset: 2px; }
-  #victoryLayer .starShortfall { color: #785335; font: 500 13px/1.4 var(--rounded); }
-  @media (max-height: 530px) {
-    #victoryLayer { padding: 10px; }
-    #victoryLayer .introCard { padding-block: 10px 16px; }
-    .victoryScene { width: 130px; }
   }
   #introPractice {
     width: min(290px, 100%);
@@ -657,6 +604,7 @@ window.CONFIG = {
   }
 }
 </script>
+<link rel="stylesheet" href="./star-finale.css?v=violet-settlement">
 </head>
 <body data-page-node-id="MCA95VNwyDxw8JHMt406JS">
   <div id="sceneStatus">
@@ -702,57 +650,29 @@ window.CONFIG = {
     <button id="retryBtn" type="button" data-page-node-id="htE1om4HvpBO3ItnDeoBcC"></button>
   </div>
 
+  <div id="starFinale" hidden>
+    <button id="starSkip" type="button">跳过庆典</button>
+  </div>
   <div id="victoryLayer" class="introOverlay" role="dialog" aria-modal="true" aria-labelledby="victoryTitle" hidden>
     <div class="introCard">
-      <svg class="victoryScene" viewBox="0 0 224 98" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="quillWash" x2=".8" y2="1" gradientUnits="objectBoundingBox">
-            <stop stop-color="#bd7855"/><stop offset="1" stop-color="#78493f"/>
-          </linearGradient>
-          <radialGradient id="starWash" cx=".35" cy=".25" r=".8">
-            <stop stop-color="#fff3a5"/><stop offset="1" stop-color="#efb146"/>
-          </radialGradient>
-          <g id="victoryBloom" fill="#f6c5ab" stroke="#c98979" stroke-width="1">
-            <circle cy="-3.7" r="3"/><circle cx="3.4" cy="-1" r="3"/><circle cx="2.1" cy="3" r="3"/>
-            <circle cx="-2.1" cy="3" r="3"/><circle cx="-3.4" cy="-1" r="3"/><circle r="2" fill="#efbe59" stroke="none"/>
-          </g>
-        </defs>
-        <ellipse cx="115" cy="84" rx="77" ry="6" fill="#dfcba6" opacity=".56"/>
-        <g fill="#a6ba91" stroke="#748a6c" stroke-linecap="round">
-          <path d="M47 82q-7-10-9-20 9 4 9 14 2-10 11-12-1 9-11 18Z"/>
-          <path d="M175 83q1-15 11-20-1 10-9 15 10-5 17-3-6 7-19 8Z"/>
-        </g>
-        <use href="#victoryBloom" transform="translate(36 64) scale(.78)"/>
-        <use href="#victoryBloom" transform="translate(188 61) scale(.70)"/>
-        <g stroke-linecap="round" stroke-linejoin="round">
-          <path d="M62 74 55 68 60 64 54 57 63 55 59 46 68 46 66 36 75 38 76 28 85 32 89 22 96 28 104 19 110 27 119 22 122 31 131 28 129 38Q149 53 138 69 122 85 83 80Z"
-                fill="url(#quillWash)" stroke="#754838" stroke-width="2.1"/>
-          <path d="m70 57 4-5m3-9 5-4m0 23 4-5m2-11 5-4m2-9 4-3m-3 25 4-4m4-13 5-4m3-5 3-2m-43 41 3-3"
-                fill="none" stroke="#e8b48b" stroke-width="2.7"/>
-          <path d="M85 75q-5 12 8 11l9-3m12-6q-3 11 9 8l6-4" fill="#cc906e" stroke="#986853" stroke-width="1.5"/>
-          <path d="M88 72q8-12 17-24 7-12 18-13 12-1 19 10 4 7 15 8 8 1 6 7-6 16-30 20-28 6-45-8Z"
-                fill="#f0cba3" stroke="#a87559" stroke-width="1.7"/>
-          <path d="M109 46q-5-10 1-13 8-4 11 6" fill="#e8ae86" stroke="#a87559" stroke-width="1.6"/>
-          <path d="M113 40q-1-4 2-4" fill="none" stroke="#c58174" stroke-width="2.3"/>
-          <ellipse cx="138" cy="59" rx="5" ry="3" fill="#eab19b"/>
-          <path d="M137 49q3-4 6 0" fill="none" stroke="#523937" stroke-width="2.4"/>
-          <ellipse cx="161" cy="55" rx="4.5" ry="3.4" fill="#533a38" transform="rotate(-12 161 55)"/>
-          <path d="M151 65q4 1 6-2" fill="none" stroke="#935f55" stroke-width="1.5"/>
-          <path d="M109 66q11 11 26 9l-1 5q-16 4-30-8Z" fill="#83a99c" stroke="#50746d" stroke-width="1.3"/>
-          <path d="m114 76-4 10-6-3 5-10Z" fill="#95b7a8" stroke="#50746d" stroke-width="1.2"/>
-          <path d="m165 17 3.2 8 8.8 1-6.7 5.8 1.8 8.4-7.2-4.4-7.5 4 1.8-8.3-6.5-5.7 8.6-1Z"
-                fill="url(#starWash)" stroke="#cf9446" stroke-width="1.6"/>
-          <path d="m177 17 3-3m-27 2-2-3m28 20 4 1" stroke="#deb468" stroke-width="2"/>
-        </g>
-      </svg>
+      <p class="introEyebrow" lang="en">THE GARDEN GLOWS</p>
       <h2 id="victoryTitle">闯关成功</h2>
       <p class="introInstructions">今天也辛苦你了</p>
       <p id="victoryRewardSummary" class="glowSettlement"></p>
+    <form id="starLetter" hidden>
+      <ul id="savedWishes" hidden></ul>
+      <input id="starWords" maxlength="80" required autocomplete="off" aria-label="给小刺猬一句鼓励">
+      <button type="submit">保存这句话</button>
+    </form>
+    <p id="starMessage" role="status" hidden></p>
+      <div class="introDivider" aria-hidden="true"></div>
       <div class="victoryActions">
         <div class="victoryExchangeGroup">
           <button id="victoryExchange" class="introPrimary" type="button" aria-describedby="victoryShortfall">用 3 枚星星换 1 条月光围巾</button>
           <p id="victoryShortfall" class="starShortfall" role="status" hidden></p>
         </div>
+        <button id="watchStars" class="introPrimary" type="button">再看一次烟花</button>
+        <button id="starWish" class="introPrimary" type="button" aria-expanded="false" aria-controls="starLetter">留一句鼓励</button>
         <button id="victoryReplay" class="introPrimary" type="button">再玩一次</button>
         <button id="victoryShelf" class="introPrimary" type="button" data-bookshelf>回书架</button>
       </div>
@@ -788,8 +708,8 @@ window.CONFIG = {
 
 <script type="module">
 import * as THREE from 'three';
-import { createOpeningRoom, prepareHedgehogSteps, stepHedgehog } from './opening-room.js';
-import { createGardenAtmosphere } from './garden-atmosphere.js';
+import { createOpeningRoom, prepareHedgehogSteps, stepHedgehog } from './opening-room.js?v=doorway-walk';
+import { createGardenAtmosphere } from './garden-atmosphere.js?v=balloon-sunset';
 import { plantExpandedGarden } from './garden-planting.js?v=orchard';
 import { createRearGarden } from './rear-garden.js';
 import { createGardenLighting, lightCastle } from './garden-lighting.js';
@@ -797,15 +717,25 @@ import { GlowRewards, GlowHUD, updateExchangeControl } from './rewards.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-import { language, t } from './story-text.js';
+import { victoryCelebration } from './star-finale.js?v=garden-fireworks';
+import { language, t } from './story-text.js?v=garden-fireworks';
 
 const sceneStatus = document.getElementById('sceneStatus');
 const sceneLoadingText = document.getElementById('sceneLoadingText');
+const starPreview = ['fireworks', 'star-tree'].includes(new URLSearchParams(location.search).get('preview'));
+let celebration;
+document.body.classList.toggle('starPreview',starPreview);
 try {
 document.documentElement.lang = language;
 document.title = t('勇气的魔法');
-for (const el of document.querySelectorAll('#displayControls button, #exitGame, #introControls button, #introControls h1, #introControls h2, .introInstructions, #introPracticeResult, #sceneLoadingText, #tileCaption, #victoryTitle, #victoryLayer button')) {
+for (const el of document.querySelectorAll('#displayControls button, #exitGame, #introControls button, #introControls h1, #introControls h2, .introInstructions, #introPracticeResult, #sceneLoadingText, #tileCaption, #victoryTitle, #victoryLayer button, #starFinale button')) {
   el.textContent = t(el.textContent.trim());
+}
+const starWords = document.getElementById('starWords');
+starWords.placeholder = t('给小刺猬一句鼓励');
+starWords.setAttribute('aria-label',starWords.placeholder);
+if (starPreview) {
+  document.getElementById('victoryReplay').textContent = t('开始游戏');
 }
 const fromBook = new URLSearchParams(location.search).get('from') === 'book';
 const C = window.CONFIG;
@@ -841,7 +771,8 @@ async function exitGarden(event) {
   event?.preventDefault();
   if (exiting) return;
   exiting = true;
-  rewards.endRun('exit');
+  celebration?.close();
+  if(!starPreview) rewards.endRun('exit');
   await rewards.pendingChange;
   if (fromBook && window.parent !== window) window.parent.postMessage('garden:bookshelf', location.origin);
   else location.assign('./?lang=' + encodeURIComponent(language));
@@ -858,16 +789,14 @@ const failRewardSummary = document.getElementById('failRewardSummary');
 const victoryRewardSummary = document.getElementById('victoryRewardSummary');
 const victoryExchange = document.getElementById('victoryExchange');
 const victoryShortfall = document.getElementById('victoryShortfall');
+victoryExchange.onclick=()=>rewards.exchangeScarf();
 function updateRewardSummary() {
+  updateExchangeControl(victoryExchange,victoryShortfall,rewards);
   const summary = t('本局获得 {n} 枚星星・背包 {bag} 枚', { n: rewards.lastEarned, bag: rewards.balance });
   failRewardSummary.textContent = summary;
   victoryRewardSummary.textContent = summary;
-  updateExchangeControl(victoryExchange, victoryShortfall, rewards);
 }
 rewards.addEventListener('change', updateRewardSummary);
-victoryExchange.addEventListener('click', async () => {
-  if (await rewards.exchangeScarf() && victoryExchange.disabled) document.getElementById('victoryReplay').focus();
-});
 const SEG = C.分段;
 
 /* 界面回调占位，真正的实现集中在 setupMouseAndUI 里 */
@@ -1659,9 +1588,9 @@ let cameraAngle = cameraFrame.angle;
 let cameraStartAngle = cameraAngle;
 let cameraTransition = 1;
 let lastCameraUpdate = null;
-// Fit the board's full silhouette to the actual game window at the end of the pullback.
+// Frame the garden and castle for the final pullback.
 const finaleFov = 42;
-const finaleDirection = new THREE.Vector3(-0.64, 0.72, 0.78).normalize();
+const finaleDirection = new THREE.Vector3(-.94, -.045, .42).normalize();
 const finaleRight = new THREE.Vector3().crossVectors(cameraUp, finaleDirection).normalize();
 const finaleUp = new THREE.Vector3().crossVectors(finaleDirection, finaleRight);
 const boardCenter = new THREE.Vector3(C.地面中心.x, 0, C.地面中心.z);
@@ -1672,31 +1601,35 @@ const finaleEye = new THREE.Vector3();
 const finaleTarget = new THREE.Vector3();
 
 function frameWholeGarden() {
-  const ySlope = Math.tan(THREE.MathUtils.degToRad(finaleFov / 2)) * .85;
-  const xSlope = Math.tan(THREE.MathUtils.degToRad(finaleFov / 2)) * camera.aspect * .94;
-  let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity;
+  // Let the outer plinth reach the edges while the castle stays below the bursts.
+  const vertical = Math.tan(THREE.MathUtils.degToRad(finaleFov / 2));
+  const horizontal = vertical * camera.aspect;
+  const leftSlope = -1.055*horizontal, rightSlope = 1.055*horizontal;
+  const lowerSlope = -.975*vertical, upperSlope = .18*vertical;
+  let minX=Infinity, maxX=-Infinity, minY=Infinity, maxY=-Infinity;
   const relative = new THREE.Vector3();
   for (const p of panoramaBounds) {
     relative.copy(p).sub(boardCenter);
-    const z = relative.dot(finaleDirection);
-    const x = relative.dot(finaleRight), y = relative.dot(finaleUp);
-    left = Math.min(left, x - xSlope * z);
-    right = Math.max(right, x + xSlope * z);
-    bottom = Math.min(bottom, y - ySlope * z);
-    top = Math.max(top, y + ySlope * z);
+    const depth=relative.dot(finaleDirection), x=relative.dot(finaleRight), y=relative.dot(finaleUp);
+    minX=Math.min(minX,x+leftSlope*depth); maxX=Math.max(maxX,x+rightSlope*depth);
+    minY=Math.min(minY,y+lowerSlope*depth); maxY=Math.max(maxY,y+upperSlope*depth);
   }
-  const distance = Math.max((right - left) / (2 * xSlope), (top - bottom) / (2 * ySlope));
-  finaleTarget.copy(boardCenter).addScaledVector(finaleRight, (right + left) * .5)
-    .addScaledVector(finaleUp, (top + bottom) * .5);
+  const distance=Math.max((maxX-minX)/(rightSlope-leftSlope),(maxY-minY)/(upperSlope-lowerSlope));
+  const centreX=(maxX+minX-(rightSlope+leftSlope)*distance)*.5;
+  const centreY=(maxY+minY-(upperSlope+lowerSlope)*distance)*.5;
+  finaleTarget.copy(boardCenter).addScaledVector(finaleRight,centreX).addScaledVector(finaleUp,centreY);
   finaleEye.copy(finaleTarget).addScaledVector(finaleDirection, distance);
 }
 const finaleStartEye = new THREE.Vector3();
 const finaleStartTarget = new THREE.Vector3();
 let finaleStartedAt;
+let finalLandingAt;
 let finaleStartFov;
-let finaleCardShown = false;
+let panoramaReady = false;
 
 function startFinale(now) {
+  panoramaReady = false;
+  document.body.classList.add('watchingPanorama');
   frameWholeGarden();
   finaleStartedAt = now;
   finaleStartEye.copy(camera.position);
@@ -1706,16 +1639,14 @@ function startFinale(now) {
 
 function updateFinaleCamera(now) {
   const elapsed = (now - finaleStartedAt) / 1000;
-  const t = smoothstep(Math.min(1, elapsed / 2.25));
+  const t = smoothstep(Math.min(1, elapsed / 2.65));
   camera.position.copy(finaleStartEye).lerp(finaleEye, t);
-  cameraTarget.copy(finaleStartTarget).lerp(finaleTarget, t);
+  cameraTarget.copy(finaleStartTarget).lerp(finaleTarget, smoothstep(Math.min(1, elapsed / 2.48)));
   setCameraFieldOfView(THREE.MathUtils.lerp(finaleStartFov, finaleFov, t));
   camera.lookAt(cameraTarget);
-  if (elapsed >= 4.25 && !finaleCardShown) {
-    finaleCardShown = true;
-    victoryLayer.hidden = false;
-    playVictorySound();
-    victoryReplay.focus();
+  if (t >= 1 && !panoramaReady) {
+    panoramaReady = true;
+    showStarCelebration();
   }
 }
 
@@ -1765,9 +1696,6 @@ function updateCamera(now, immediate = false) {
 // 开场最后一镜与起点的分段机位共用同一个构图。
 const introDuration = 45;
 const openingFrame = cameraFrames[0];
-const openingAnchor = openingFrame.anchor.clone().sub(entrance.position);
-const gameplayStartEye = cameraOffset.clone().applyAxisAngle(cameraUp, openingFrame.angle).add(openingAnchor).toArray();
-const gameplayStartTarget = cameraLookOffset.clone().applyAxisAngle(cameraUp, openingFrame.angle).add(openingAnchor).toArray();
 const introCaptions = [
   { at: 1, until: 10.5, text: "我以前最喜欢坐在门口，等花园里的灯一盏一盏亮起来。" },
   { at: 5.5, until: 10.5, text: "有时是小路那盏先亮，有时是城堡二楼的窗。我还把它们画下来过。" },
@@ -1779,12 +1707,11 @@ const introCaptions = [
 ].map(cue => ({ ...cue, text: t(cue.text) }));
 // The interior doorway looks into the live garden along the same world axis as the gameplay ramp.
 const doorwayViewStart = 31;
-const doorwayExit = 36.3;
-const outdoorShotStart = 37.5;
+const exteriorBlendStart = 35.65;
+const exteriorBlendEnd = 36.65;
+const doorwayViewEnd = 41.5;
 const doorSillHeight = doorstepTop + 0.052;
 const roomOrigin = entrance.position.clone().add(new THREE.Vector3(-1.57, doorSillHeight - 0.071, 0.08));
-const doorwayClip = new THREE.Plane(new THREE.Vector3(1, 0, 0), -(entrance.position.x - 0.21));
-const doorwayClipping = [doorwayClip];
 const doorwayOpening = new THREE.Shape();
 doorwayOpening.moveTo(-0.365, 0);
 doorwayOpening.lineTo(0.365, 0);
@@ -1807,11 +1734,12 @@ const doorstepBridge = new THREE.Mesh(
 doorstepBridge.position.set(1.04, 0.035, -0.08);
 doorstepBridge.visible = false;
 openingRoom.scene.add(doorstepBridge);
-const exitEye = [1.58, 0.98, -0.77];
-const exitTarget = [1.10, 0.37, -0.02];
-const gameplayEyeInRoom = new THREE.Vector3(...gameplayStartEye).add(entrance.position).sub(roomOrigin).toArray();
-const gameplayTargetInRoom = new THREE.Vector3(...gameplayStartTarget).add(entrance.position).sub(roomOrigin).toArray();
-
+const thresholdInRoom = openingRoom.threshold;
+const firstTileInRoom = new THREE.Vector3(platforms[0].pos.x, platforms[0].top, platforms[0].pos.z).sub(roomOrigin);
+const indoorWalkLength = openingRoom.cushionEdge.distanceTo(thresholdInRoom);
+const outdoorWalkLength = firstTileInRoom.distanceTo(thresholdInRoom);
+const followEye = new THREE.Vector3(1.49, 0.518, -0.76);
+const followAim = new THREE.Vector3(0.40, 0.228, 0.15);
 const introShots = [
   {
     start: 0, end: 7.5, fov: 45,
@@ -1834,21 +1762,6 @@ const introShots = [
     from: { eye: [0.20, 0.81, -0.89], target: [-0.99, 0.44, 0.20] },
     to: { eye: [0.06, 0.75, -0.73], target: [-1.03, 0.46, 0.18] },
   },
-  {
-    start: doorwayViewStart, end: 34, fov: 49,
-    from: { eye: [-2.23, 0.93, -0.86], target: [0.80, 0.61, 0.00] },
-    to: { eye: [-1.92, 0.91, -0.70], target: [0.95, 0.47, 0.02] },
-  },
-  {
-    start: 34, end: outdoorShotStart, fov: 49,
-    from: { eye: [-1.92, 0.91, -0.70], target: [0.95, 0.47, 0.02] },
-    to: { eye: exitEye, target: exitTarget },
-  },
-  {
-    start: outdoorShotStart, end: introDuration,
-    from: { eye: exitEye, target: exitTarget },
-    to: { eye: gameplayEyeInRoom, target: gameplayTargetInRoom },
-  },
 ].map(({ from, to, ...shot }) => ({
   ...shot,
   fromEye: new THREE.Vector3(...from.eye),
@@ -1856,6 +1769,55 @@ const introShots = [
   fromTarget: new THREE.Vector3(...from.target),
   toTarget: new THREE.Vector3(...to.target),
 }));
+const gameplayEntryEye = cameraOffset.clone().applyAxisAngle(cameraUp, openingFrame.angle).add(openingFrame.anchor).sub(roomOrigin);
+const gameplayEntryAim = cameraLookOffset.clone().applyAxisAngle(cameraUp, openingFrame.angle).add(openingFrame.anchor).sub(roomOrigin);
+const exitAnchor = new THREE.Vector3();
+let exteriorBlend = 0;
+const doorwayLayer = new THREE.WebGLRenderTarget(1, 1, { colorSpace: THREE.SRGBColorSpace });
+const closedDoorMaterial = doorRecess.material;
+const portalMaterial = new THREE.ShaderMaterial({
+  uniforms: {
+    roomView: { value: doorwayLayer.texture },
+    screenSize: { value: new THREE.Vector2() },
+    doorwayLight: { value: 1 },
+    shadowColor: { value: closedDoorMaterial.color },
+  },
+  vertexShader: `void main() {
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }`,
+  fragmentShader: `uniform sampler2D roomView;
+    uniform vec2 screenSize;
+    uniform float doorwayLight;
+    uniform vec3 shadowColor;
+    void main() {
+      vec3 interior = texture2D(roomView, gl_FragCoord.xy / screenSize).rgb;
+      gl_FragColor = vec4(mix(shadowColor, interior, doorwayLight), 1.0);
+      #include <colorspace_fragment>
+    }`,
+});
+// Carry the indoor light over the whole coat while the paws cross the sill.
+const doorCoatLight = { value: 0 };
+let doorCoatMaterial;
+function coatInDoorway(base) {
+  const material = base.clone();
+  material.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, {
+      roomView: portalMaterial.uniforms.roomView,
+      screenSize: portalMaterial.uniforms.screenSize,
+      coatLight: doorCoatLight,
+    });
+    shader.fragmentShader = 'uniform sampler2D roomView; uniform vec2 screenSize; uniform float coatLight;\n'
+      + shader.fragmentShader.replace('#include <tonemapping_fragment>', `
+        gl_FragColor.rgb = mix(texture2D(roomView, gl_FragCoord.xy / screenSize).rgb, gl_FragColor.rgb, coatLight);
+        #include <tonemapping_fragment>
+      `);
+  };
+  return material;
+}
+const blendCamera = new THREE.Camera();
+const blendScene = new THREE.Scene();
+const blendMaterial = new THREE.MeshBasicMaterial({ map: doorwayLayer.texture, transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
+blendScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), blendMaterial));
 const introCaption = document.getElementById('introCaption');
 const introCaptionText = document.getElementById('introCaptionText');
 const introInvite = document.getElementById('introInvite');
@@ -1873,7 +1835,6 @@ const introAim = new THREE.Vector3();
 let introActive = true;
 let introStartedAt;
 let showOpeningRoom = false;
-let showGardenThroughDoor = false;
 let introReady = false;
 try {
   introActive = new URLSearchParams(location.search).get('intro') === '1'
@@ -1881,6 +1842,7 @@ try {
 } catch {
   // 浏览器禁用存储时仍可播放和开始游戏。
 }
+if (starPreview) introActive=false;
 document.body.classList.toggle('intro', introActive);
 
 function showIntroInvite() {
@@ -1999,23 +1961,6 @@ introPractice.addEventListener('keyup', (event) => {
 function updateIntroCamera(now) {
   introStartedAt ??= now;
   const elapsed = introReady ? introDuration : Math.min((now - introStartedAt) / 1000, introDuration);
-  const shot = introShots.find(({ end }) => elapsed < end) ?? introShots[introShots.length - 1];
-  showOpeningRoom = elapsed < outdoorShotStart;
-  showGardenThroughDoor = elapsed >= doorwayViewStart && showOpeningRoom;
-  doorstepBridge.visible = showGardenThroughDoor;
-  // 室内与室外共用同一取景坐标，出门后缓缓收至玩家机位。
-  const halfFov = THREE.MathUtils.degToRad((shot.fov ?? 49) / 2);
-  const introFov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(halfFov) / Math.min(1, camera.aspect)));
-  const progress = smoothstep((elapsed - shot.start) / (shot.end - shot.start));
-  setCameraFieldOfView(showOpeningRoom ? introFov : THREE.MathUtils.lerp(introFov, getGameplayFieldOfView(), progress));
-  camera.position.copy(shot.fromEye).lerp(shot.toEye, progress);
-  introAim.copy(shot.fromTarget).lerp(shot.toTarget, progress);
-  if (!showOpeningRoom) {
-    camera.position.add(roomOrigin);
-    introAim.add(roomOrigin);
-  }
-  camera.lookAt(introAim);
-
   let line;
   for (const cue of introCaptions) {
     if (elapsed < cue.at) break;
@@ -2033,28 +1978,56 @@ function updateIntroCamera(now) {
   const breeze = easeBetween(15.4, 18.8) * (1 - lean) * (1 - easeBetween(26, 28));
   setPageCurl(breeze * (0.045 + 0.018 * Math.sin(elapsed * 4.4)));
   const rising = easeBetween(32.0, 33.9);
-  const approach = easeBetween(33.6, doorwayExit);
-  openingRoom.updatePose(lean, glance, rising, approach, elapsed);
-  stepHedgehog(indoorFeet, approach * Math.PI * 8, Math.sin(approach * Math.PI));
-
-  const start = platforms[0];
-  const stepOut = easeBetween(doorwayExit, 39.4);
-  const stepPhase = stepOut * 4 * Math.PI;
-  const walking = Math.sin(stepOut * Math.PI);
-  stepHedgehog(outdoorFeet, stepPhase, walking);
-  character.position.set(
-    THREE.MathUtils.lerp(roomOrigin.x + 0.68, start.pos.x, stepOut),
-    THREE.MathUtils.lerp(doorSillHeight, start.top, stepOut) + 0.052 * walking + 0.019 * Math.abs(Math.sin(stepPhase)) * walking,
-    start.pos.z,
-  );
-  faceLandingTile(platforms[1]);
-  character.rotation.y = targetYaw;
-  character.rotation.x = targetPitch * easeBetween(39.4, 42);
-  if (showGardenThroughDoor && elapsed >= doorwayExit) {
-    openingRoom.seated.position.copy(character.position).sub(roomOrigin);
-    openingRoom.seated.rotation.y = character.rotation.y;
-    stepHedgehog(indoorFeet, stepPhase, walking);
+  // Both sides of the sill use one distance clock, including the same paw phase.
+  const travel = easeBetween(33.6, 39.4);
+  const distance = travel * (indoorWalkLength + outdoorWalkLength);
+  const approach = Math.min(distance / indoorWalkLength, 1);
+  const outside = Math.max(0, (distance - indoorWalkLength) / outdoorWalkLength);
+  const phase = distance * (2 * Math.PI / 0.53);
+  const walking = easeBetween(33.6, 34.4) * (1 - easeBetween(38.6, 39.4));
+  openingRoom.updatePose(lean, glance, rising, approach, elapsed, phase, walking);
+  if (outside > 0) {
+    openingRoom.seated.position.copy(thresholdInRoom).lerp(firstTileInRoom, outside);
+    openingRoom.seated.position.y += 0.018 * Math.abs(Math.sin(phase)) * walking;
   }
+  stepHedgehog(indoorFeet, phase, walking);
+  stepHedgehog(outdoorFeet, phase, walking);
+  character.position.copy(openingRoom.seated.position).add(roomOrigin);
+  faceLandingTile(platforms[1]);
+  character.rotation.set(targetPitch * easeBetween(39.4, 42), openingRoom.seated.rotation.y, openingRoom.pose.rotation.z);
+
+  doorCoatLight.value = easeBetween(37.7, 38.65);
+  exteriorBlend = easeBetween(exteriorBlendStart, exteriorBlendEnd);
+  portalMaterial.uniforms.doorwayLight.value = 1 - easeBetween(39.4, doorwayViewEnd);
+  showOpeningRoom = elapsed < doorwayViewEnd;
+  doorstepBridge.visible = elapsed >= doorwayViewStart && showOpeningRoom;
+  let shotFov;
+  const pullback = easeBetween(37.6, introDuration);
+  if (elapsed < doorwayViewStart) {
+    const shot = introShots.find(({ end }) => elapsed < end);
+    const progress = easeBetween(shot.start, shot.end);
+    camera.position.copy(shot.fromEye).lerp(shot.toEye, progress);
+    introAim.copy(shot.fromTarget).lerp(shot.toTarget, progress);
+    shotFov = shot.fov;
+  } else {
+    // Follow from the preceding close-up's side, without inheriting paw bounce.
+    exitAnchor.copy(openingRoom.seated.position);
+    exitAnchor.y -= 0.018 * Math.abs(Math.sin(phase)) * walking;
+    camera.position.copy(exitAnchor).add(followEye);
+    // Pass between the porch lanterns before sliding out to the garden framing.
+    camera.position.z += 0.68 * easeBetween(33.8, 36.8);
+    camera.position.lerp(gameplayEntryEye, pullback);
+    introAim.copy(exitAnchor).add(followAim).lerp(gameplayEntryAim, pullback);
+    shotFov = 44 + 5 * easeBetween(31, 35);
+    if (!showOpeningRoom) {
+      camera.position.add(roomOrigin);
+      introAim.add(roomOrigin);
+    }
+  }
+  const halfFov = THREE.MathUtils.degToRad(shotFov / 2);
+  const introFov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(halfFov) / Math.min(1, camera.aspect)));
+  setCameraFieldOfView(THREE.MathUtils.lerp(introFov, getGameplayFieldOfView(), pullback));
+  camera.lookAt(introAim);
   if (elapsed === introDuration && !introReady) showIntroInvite();
 }
 
@@ -2064,6 +2037,7 @@ function handleResize() {
   if (finaleStartedAt !== undefined) frameWholeGarden();
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  sizeDoorView();
 }
 window.addEventListener('resize', handleResize);
 
@@ -2250,6 +2224,32 @@ window.addEventListener('keydown', (event) => {
 // ============================================================
 const victoryLayer = document.getElementById('victoryLayer');
 const victoryReplay = document.getElementById('victoryReplay');
+function showSettlement() {
+  document.body.classList.remove('watchingPanorama');
+  updateRewardSummary();
+  victoryLayer.hidden = false;
+  document.getElementById('victoryReplay').focus({preventScroll:true});
+}
+function showStarCelebration() {
+  victoryLayer.hidden = true;
+  try {
+    celebration ??= victoryCelebration(renderer,scene,camera,boardCenter,showSettlement);
+    celebration.open();
+  } catch (error) {
+    console.warn('烟花暂时不可用',error);
+    celebration?.close();
+    showSettlement();
+  }
+}
+document.getElementById('watchStars').addEventListener('click', () => {
+  camera.position.copy(finaleStartEye);
+  cameraTarget.copy(finaleStartTarget);
+  setCameraFieldOfView(finaleStartFov);
+  camera.lookAt(cameraTarget);
+  celebration?.close();
+  victoryLayer.hidden = true;
+  startFinale(performance.now());
+});
 let currentIndex = N.零;
 let flowersStartedAt;
 let charging = false;
@@ -2655,7 +2655,6 @@ function updateSnap(now) {
   character.position.z = snapFrom.z + (snapTo.z - snapFrom.z) * e;
   if (t >= N.一) {
     snapping = false;
-    if (!getTargetPlatform()) startFinale(now);
   }
 }
 
@@ -2682,7 +2681,12 @@ function checkLanding() {
     triggerSink();
     const grid = currentIndex + N.一;
     if (rewards.landOn(grid)) glowStars.get(grid).collectedAt = landedAt;
-    if (grid === C.总格数) rewards.endRun('success');
+    if (grid === C.总格数) {
+      rewards.endRun('success');
+      finalLandingAt = landedAt;
+      startFinale(landedAt);
+      playVictorySound();
+    }
     if (grid === C.亮灯格) lightLamp();
     if (grid === C.开花格) flowersStartedAt = landedAt;
     playLandingSound(grid);
@@ -2796,7 +2800,8 @@ function resetLevel() {
   trailStartedAt = undefined;
   jumpTrail.visible = false;
   victoryLayer.hidden = true;
-  rewards.startRun();
+  celebration?.close();
+  if(!starPreview) rewards.startRun();
   resetGlowStars();
   currentIndex = N.零;
   charging = false;
@@ -2811,8 +2816,9 @@ function resetLevel() {
   lampOn = false;
   setLanternLight(0);
   gardenLighting.finale.value = 0;
-  finaleStartedAt = undefined;
-  finaleCardShown = false;
+  finaleStartedAt = finalLandingAt = undefined;
+  document.body.classList.remove('watchingPanorama');
+  panoramaReady = false;
   flowersStartedAt = undefined;
   platforms.forEach((platform, index) => {
     gardenLighting.visits.value[index].z = 0;
@@ -2947,7 +2953,12 @@ function setupMouseAndUI() {
   });
   window.addEventListener('blur', releaseOutside);
   retryBtn.addEventListener('click', resetLevel);
-  victoryReplay.addEventListener('click', resetLevel);
+  victoryReplay.addEventListener('click', () => {
+    if (!starPreview) { resetLevel(); return; }
+    const url=new URL(location.href);
+    url.searchParams.delete('preview');url.searchParams.set('intro','1');
+    location.replace(url);
+  });
 }
 
 // 主循环：依次推进蓄力、跳跃、吸附、下沉、灯光、瞄准可视化、相机和界面
@@ -2966,10 +2977,10 @@ function animate(now) {
   if (!introActive) updateFacing(framedTile);
   if (introActive) updateIntroCamera(now);
   else if (finaleStartedAt !== undefined) updateFinaleCamera(now);
-  else updateCamera(now);
+  else if (!celebration?.active) updateCamera(now);
   updateGlowStars(now);
-  const finaleLight = finaleStartedAt === undefined ? 0
-    : smoothstep(Math.min(1, (now - finaleStartedAt) / 2_750));
+  const finaleLight = finalLandingAt === undefined ? 0
+    : smoothstep(Math.min(1, (now - finalLandingAt) / 2_750));
   gardenLighting.finale.value = 0.92 * finaleLight;
   scene.fog.density = C.雾密度 * (1 - .54 * finaleLight);
   updateRearGarden(now * 0.001);
@@ -2977,26 +2988,55 @@ function animate(now) {
   updateJumpTrail(now);
   updateGardenAtmosphere(now, Math.max(currentIndex / (platforms.length - 1) * 0.58, finaleLight));
   updateHUD();
-  if (introActive && showGardenThroughDoor) {
-    gardenViewCamera.copy(camera);
-    gardenViewCamera.position.add(roomOrigin);
-    character.visible = false;
-    doorRecess.visible = false;
-    renderer.clippingPlanes = doorwayClipping;
-    renderer.render(scene, gardenViewCamera);
-    renderer.clippingPlanes = [];
-    character.visible = true;
-    doorRecess.visible = true;
+  if (celebration?.active) { celebration.tick(now); return; }
+  if (introActive && showOpeningRoom && exteriorBlend > 0) renderDoorway(exteriorBlend);
+  else renderer.render(introActive && showOpeningRoom ? openingRoom.scene : scene, camera);
+}
 
-    const roomBackground = openingRoom.scene.background;
-    openingRoom.scene.background = null;
+// The camera faces back into the room. Only the door inset needs a second view.
+function renderDoorway(blend) {
+  gardenViewCamera.copy(camera);
+  gardenViewCamera.position.add(roomOrigin);
+  renderer.setRenderTarget(doorwayLayer);
+  renderer.render(openingRoom.scene, camera);
+  renderer.setRenderTarget(null);
+  doorRecess.material = portalMaterial;
+  const outdoorCoat = outdoorFeet.material;
+  if (doorCoatLight.value < 1) outdoorFeet.material = doorCoatMaterial;
+  renderer.render(scene, gardenViewCamera);
+  outdoorFeet.material = outdoorCoat;
+  doorRecess.material = closedDoorMaterial;
+  if (blend < 1) {
+    blendMaterial.opacity = 1 - blend;
     renderer.autoClear = false;
-    renderer.render(openingRoom.scene, camera);
+    renderer.render(blendScene, blendCamera);
     renderer.autoClear = true;
-    openingRoom.scene.background = roomBackground;
-  } else {
-    renderer.render(introActive && showOpeningRoom ? openingRoom.scene : scene, camera);
   }
+}
+
+function sizeDoorView() {
+  const { width, height } = renderer.domElement;
+  const scale = Math.min(1, 1440 / width);
+  doorwayLayer.setSize(Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale)));
+  portalMaterial.uniforms.screenSize.value.set(width, height);
+}
+
+// First use uploads meshes/textures as well as compiling the light and portal shaders.
+// Draw these views under the existing loading cover, before starting the story clock.
+function prepareDoorway() {
+  sizeDoorView();
+  doorCoatMaterial = coatInDoorway(outdoorFeet.material);
+  const savedPosition = camera.position.clone();
+  const savedRotation = camera.quaternion.clone();
+  camera.position.copy(gameplayEntryEye).add(roomOrigin);
+  camera.lookAt(introAim.copy(gameplayEntryAim).add(roomOrigin));
+  renderer.render(scene, camera);
+  camera.position.set(1.8, 0.66, -0.16);
+  camera.lookAt(thresholdInRoom.x, 0.4, thresholdInRoom.z);
+  renderDoorway(0.5);
+  camera.position.copy(savedPosition);
+  camera.quaternion.copy(savedRotation);
+
 }
 
   const preparations = [castleReady, lanternReady, hedgehogReady, tileModelsReady, openingRoom.roomReady, bookReady];
@@ -3009,9 +3049,33 @@ function animate(now) {
     percent.textContent = progress.value + '%';
   }
   await Promise.all(preparations.map(ready => ready.then(advanceLoading)));
+  const castleBounds = new THREE.Box3().setFromObject(entrance);
+  if (!castleBounds.isEmpty()) {
+    for (const x of [castleBounds.min.x, castleBounds.max.x]) {
+      for (const z of [castleBounds.min.z, castleBounds.max.z]) {
+        panoramaBounds.push(new THREE.Vector3(x, castleBounds.max.y, z));
+      }
+    }
+  }
   setupMouseAndUI();
   createLandingVisuals();
   resetLevel();
+  prepareDoorway();
+  if (starPreview) {
+    currentIndex=platforms.length-1;
+    const end=platforms[currentIndex],now=performance.now();
+    const previous=platforms[currentIndex-1];
+    character.position.set(previous.pos.x,previous.top,previous.pos.z);
+    faceLandingTile(end);
+    character.rotation.set(targetPitch,targetYaw,0);
+    character.position.set(end.pos.x,end.top,end.pos.z);
+    for(const [grid,star] of glowStars)star.collectedAt=grid===C.总格数?now:now-600;
+    platforms.forEach(platform=>platform.litAt=now-3000);
+    lightLamp();flowersStartedAt=now-3000;
+    finalLandingAt=now;
+    updateCamera(now,true);
+    startFinale(now);
+  }
   advanceLoading();
   if (sharedAudioContext) enableGameAudio();
   animate(await new Promise(resolve => requestAnimationFrame(resolve)));

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {group,mesh,clay,box,oval,ring,flower,leaf,tube,shadow,lamp,berry,basket,potion} from './clay.js';
+import {group,mesh,clay,box,oval,ring,flower,leaf,tube,lathe,shadow,lamp,berry,basket,potion} from './clay.js';
 const sat=t=>Math.min(1,Math.max(0,t));
 export const ease=t=>{t=sat(t);return t*t*(3-2*t)};
 export function coverProp(parent){
@@ -82,6 +82,86 @@ export function catalog(parent){
  const fruit=basket(parent,1.97,.028,.13,1.18);fruit.rotation.y=-.23;shadow(parent,1.98,.14,2.20,1.69,.012,.49);objects.push(fruit);
  return objects;
 }
+function daisyCamera(camera){
+ const shell=0xdf786b,cream=0xffe7b9,brass=0xc09558,ink=0x42465c;
+ box(camera,0,.53,0,1.48,.95,.62,shell,.16);
+ box(camera,0,.58,.24,1.42,.36,.18,cream,.065);
+ box(camera,-.35,1.02,0,.42,.22,.38,cream,.075);
+ box(camera,-.37,1.04,.195,.25,.12,.023,ink,.03);
+ oval(camera,.48,1.04,0,.115,.077,.104,brass);
+ const lens=group(camera,.13,.53,.36);
+ for(let i=0;i<9;i++){
+  const angle=i*Math.PI*2/9;
+  oval(lens,.285*Math.cos(angle),.285*Math.sin(angle),.025,.134,.082,.06,cream).rotation.z=angle;
+ }
+ oval(lens,0,0,.07,.258,.258,.082,brass);
+ oval(lens,0,0,.13,.196,.196,.083,ink);
+ oval(lens,-.055,.07,.192,.06,.033,.018,0xaac6c3).rotation.z=.55;
+ tube(camera,[[-.71,.72,0],[-.85,.70,.02],[-.89,.33,.05],[-.81,.17,.06],[-.72,.32,.03]],.026,0x956363);
+ camera.rotation.y=-.18;
+}
+
+function moonMusicBox(musicBox){
+ const lavender=0xa59ac5,gold=0xd1a25d,cream=0xffdd91;
+ lathe(musicBox,0,.015,0,[[0,0],[.52,0],[.62,.055],[.65,.14],[.62,.40],[.65,.445],[.63,.50],[.54,.54],[0,.54]],lavender);
+ ring(musicBox,0,.11,0,.625,.025,gold);
+ ring(musicBox,0,.46,0,.635,.026,gold);
+ oval(musicBox,0,.55,0,.50,.045,.50,0xd6c5d8);
+ for(let i=0;i<14;i++){
+  const a=i*2*Math.PI/14;
+  oval(musicBox,.628*Math.cos(a),.27,.628*Math.sin(a),.023,.048,.023,cream);
+ }
+ const moon=new T.Shape();
+ moon.moveTo(.22,.43);
+ moon.bezierCurveTo(-.23,.57,-.55,.23,-.47,-.09);
+ moon.bezierCurveTo(-.41,-.45,.02,-.55,.32,-.24);
+ moon.bezierCurveTo(.08,-.30,-.15,-.12,-.17,.09);
+ moon.bezierCurveTo(-.17,.27,.02,.41,.22,.43);
+ const profile=new T.ExtrudeGeometry(moon,{depth:.09,bevelEnabled:true,bevelSegments:3,bevelSize:.025,bevelThickness:.021,curveSegments:20});
+ tube(musicBox,[[0,.56,0],[0,.73,0],[-.03,.84,0]],.042,gold);
+ mesh(musicBox,profile,cream,0,1.19,-.065);
+ tube(musicBox,[[.20,1.62,0],[.20,1.54,0],[.19,1.45,0]],.009,gold);
+ const star=new T.Shape();
+ for(let i=0;i<10;i++){
+  const a=Math.PI/2+i*Math.PI/5,r=i%2?.047:.103;
+  if(i===0)star.moveTo(Math.cos(a)*r,Math.sin(a)*r);else star.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+ }
+ star.closePath();
+ mesh(musicBox,new T.ExtrudeGeometry(star,{depth:.024,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:2}),gold,.19,1.36,0);
+ tube(musicBox,[[.60,.28,.04],[.74,.28,.05],[.81,.28,.05]],.025,gold);
+ for(const y of [.22,.34])ring(musicBox,.84,y,.05,.065,.017,gold).rotation.x=0;
+ musicBox.rotation.y=-.15;
+}
+
+function acornWateringCan(can){
+ const teal=0x69a99c,darkTeal=0x4f897f,brass=0xd7b16e;
+ lathe(can,0,.025,0,[[0,0],[.34,0],[.42,.07],[.46,.35],[.41,.77],[.33,.88],[.31,.83],[.32,.73],[0,.72]],teal);
+ ring(can,0,.90,0,.33,.027,brass);
+ ring(can,0,.11,0,.411,.025,darkTeal);
+ tube(can,[[-.31,.79,-.02],[-.64,.94,-.03],[-.79,.70,-.02],[-.72,.40,0],[-.41,.28,.01]],.071,darkTeal);
+ const spout=group(can,.32,.29,0);spout.rotation.z=-.72;
+ lathe(spout,0,0,0,[[.145,0],[.143,.15],[.083,.65],[.087,.82],[.185,.855],[.196,.91],[0,.922]],teal);
+ oval(spout,0,.916,0,.19,.034,.19,brass);
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4;
+  oval(spout,.116*Math.cos(a),.945,.116*Math.sin(a),.017,.009,.017,darkTeal);
+ }
+ const emblem=group(can,0,.45,.414);emblem.rotation.z=-.18;
+ oval(emblem,0,-.042,0,.117,.147,.046,0xe6b578);
+ oval(emblem,0,.052,.013,.14,.075,.048,0x946e52);
+ tube(emblem,[[.01,.11,0],[.012,.16,.005],[.052,.19,0]],.016,0x906a4d);
+ can.scale.setScalar(1.14);can.rotation.y=-.24;
+}
+
+export function treasureCatalog(parent){
+ return [daisyCamera,moonMusicBox,acornWateringCan].map((build,index)=>{
+  const item=group(parent,(index-1)*1.96,0,0);
+  build(item);
+  shadow(item,0,.06,1.9,1.35,.01,.42);
+  return item;
+ });
+}
+
 export function createBook(parent,castleSrc,hogSrc){
  const root=group(parent,0,.019,0);const left=paperHalf(root,-1),right=paperHalf(root,1);
  const spine=box(root,0,.09,0,.18,.18,3.48,0x815166,.08);const bookmark=box(right,1.99,.128,1.77,.16,.027,.34,0xb97180,.014);bookmark.rotation.y=-.055;

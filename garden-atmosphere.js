@@ -26,7 +26,7 @@ function pose(group, parent, x, y, z, turn = 0, scale = 1) {
 
 function addTwilight(scene) {
   const brightness = { value: 0 };
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(60, 28, 16), new THREE.ShaderMaterial({
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
     uniforms: {
@@ -39,14 +39,16 @@ function addTwilight(scene) {
       hillsNear: { value: new THREE.Color(0x534761) },
     },
     vertexShader: `
-      varying vec3 worldPoint;
+      varying vec3 skyDirection;
       void main() {
-        worldPoint = (modelMatrix * vec4(position, 1.0)).xyz;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        // An infinitely distant backdrop uses the camera rotation only.
+        skyDirection = position;
+        vec4 clip = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0);
+        gl_Position = clip.xyww;
       }
     `,
     fragmentShader: `
-      varying vec3 worldPoint;
+      varying vec3 skyDirection;
       uniform vec3 peach, rose, indigo, hillsFar, hillsMid, hillsNear;
       uniform float brightness;
 
@@ -60,7 +62,7 @@ function addTwilight(scene) {
                    mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
       }
       void main() {
-        vec3 d = normalize(worldPoint - cameraPosition);
+        vec3 d = normalize(skyDirection);
         float h = d.y;
         float az = atan(d.z, d.x);
         vec3 color = mix(peach, rose, smoothstep(0.015, 0.32, h));
@@ -101,36 +103,126 @@ function addTwilight(scene) {
       }
     `,
   }));
+  sky.frustumCulled = false;
   sky.renderOrder = -10;
   scene.add(sky);
   return brightness;
 }
 
+function balloonSilk(pattern, colors) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  const [base, contrast, trim] = colors;
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, 512, 256);
+  // Eight repeatable fabric panels. Motifs crossing the UV seam continue on the other side.
+  for (let i = -1; i <= 8; i++) {
+    const x = i * 64;
+    ctx.fillStyle = contrast;
+    ctx.beginPath();
+    switch (pattern) {
+      case 'stripes':
+        if (i % 2 === 0) ctx.fillRect(x, 0, 64, 256);
+        ctx.fillStyle = trim;
+        ctx.fillRect(x, 0, 4, 256);
+        break;
+      case 'dots':
+        for (const [dx, y, r] of [[16, 68, 13], [47, 133, 15], [17, 197, 12]]) {
+          ctx.beginPath(); ctx.arc(x + dx, y, r, 0, Math.PI * 2); ctx.fill();
+        }
+        break;
+      case 'stars':
+        for (let j = 0; j < 10; j++) {
+          const r = j % 2 ? 11 : 27, a = j * Math.PI / 5 - Math.PI / 2;
+          const px = x + 32 + Math.cos(a) * r, py = 125 + Math.sin(a) * r;
+          if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = trim; ctx.fillRect(x + 28, 58, 7, 12);
+        break;
+      case 'diamonds':
+        for (const y of [35, 119, 203]) {
+          ctx.beginPath(); ctx.moveTo(x + 32, y - 38); ctx.lineTo(x + 63, y);
+          ctx.lineTo(x + 32, y + 38); ctx.lineTo(x + 1, y); ctx.closePath(); ctx.fill();
+        }
+        break;
+      case 'chevrons':
+        for (const y of [66, 150]) {
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 32, y + 24);
+          ctx.lineTo(x + 64, y); ctx.lineTo(x + 64, y + 29);
+          ctx.lineTo(x + 32, y + 53); ctx.lineTo(x, y + 29); ctx.fill();
+        }
+        break;
+      case 'swags':
+        ctx.moveTo(x, 0); ctx.lineTo(x + 64, 0); ctx.lineTo(x + 64, 104);
+        ctx.quadraticCurveTo(x + 32, 174, x, 104); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x, 115); ctx.quadraticCurveTo(x + 32, 185, x + 64, 115);
+        ctx.strokeStyle = trim; ctx.lineWidth = 6; ctx.stroke();
+        break;
+      case 'rings':
+        ctx.fillRect(x, 62, 64, 32); ctx.fillRect(x, 154, 64, 36);
+        ctx.fillStyle = trim; ctx.fillRect(x, 110, 64, 9);
+        break;
+      case 'flowers':
+        for (let j = 0; j < 5; j++) {
+          const a = j * Math.PI * 2 / 5;
+          ctx.beginPath(); ctx.ellipse(x + 32 + 13*Math.cos(a), 124 + 15*Math.sin(a), 13, 9, a, 0, Math.PI*2); ctx.fill();
+        }
+        ctx.fillStyle = trim; ctx.beginPath(); ctx.arc(x + 32, 124, 8, 0, Math.PI*2); ctx.fill();
+        break;
+    }
+    const seam = ctx.createLinearGradient(x, 0, x + 64, 0);
+    seam.addColorStop(0, 'rgba(54,39,55,.19)');
+    seam.addColorStop(.26, 'rgba(255,249,218,.07)');
+    seam.addColorStop(1, 'rgba(54,39,55,.09)');
+    ctx.fillStyle = seam; ctx.fillRect(x, 0, 64, 256);
+  }
+  ctx.fillStyle = trim;
+  ctx.fillRect(0, 23, 512, 5);
+  ctx.fillRect(0, 223, 512, 7);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  return texture;
+}
+
 function addBalloons(scene) {
-  const fabric = [
-    [0xd5969c, 0xe8bd9c, 0xb291ac],
-    [0xb68daf, 0xe0a796, 0xe6c49e],
-    [0xc297a6, 0xd4ad96, 0xc6a9b9],
+  const profile = [[.19,-1.15],[.24,-.99],[.42,-.74],[.69,-.44],[.90,-.11],
+    [1,.23],[.98,.51],[.86,.78],[.64,1.01],[.34,1.14],[0,1.18]];
+  const canopy = new THREE.LatheGeometry(profile.map(([r,y]) => new THREE.Vector2(r,y)), 48);
+  const ropes = new THREE.BufferGeometry().setFromPoints([-.14,.14].flatMap(x => [-.14,.14].flatMap(z =>
+    [new THREE.Vector3(x,-1.12,z), new THREE.Vector3(x*1.18,-1.49,z*1.18)])));
+  const ropeMat = new THREE.LineBasicMaterial({color:0xedcc92});
+  const basket = new RoundedBoxGeometry(.43,.29,.42,2,.045);
+  const wicker = clay(0xb67b4f);
+  const lip = new RoundedBoxGeometry(.46,.065,.45,2,.021);
+  const binding = clay(0xf0bd7d);
+  // The fleet hangs beyond the garden. Keep the centre above the turrets clear.
+  const fleet = [
+    [-9,10,-27,1.35,'stripes',['#da625b','#fff0bc','#f3c366']],
+    [4,11,-24,1.04,'stars',['#426fa9','#fee49c','#fff2d3']],
+    [12,8,-15,.76,'rings',['#51af9b','#f9d77d','#fff4d0']],
+    [18,12,-9,1.10,'diamonds',['#edb459','#ba685f','#fff0bf']],
+    [25,9,0,.68,'chevrons',['#a597d4','#ede0ff','#f6cf7c']],
+    [22,10.7,11,1.23,'swags',['#71afc3','#e78691','#ffe5af']],
+    [11,9,17,1.52,'flowers',['#e88969','#fff0b3','#845b46']],
+    [9,16,25,.89,'dots',['#65baa8','#ffddc7','#f4b354']],
   ];
-  const wicker = clay(0x9b715d);
-  const rope = clay(0xba9c89);
-  return [[-18, 6.8, -21, 0.87], [18, 7.0, -17, 0.80], [-27, 8.25, 15, 0.68]].map(
-    ([x, y, z, size], index) => {
-      const balloon = pose(new THREE.Group(), scene, x, y, z, index * 0.8, size);
-      const segments = 10;
-      const sector = Math.PI * 2 / segments;
-      const palette = fabric[index].map((color) => clay(color, 0.98));
-      for (let stripe = 0; stripe < segments; stripe += 1) {
-        piece(balloon, new THREE.SphereGeometry(0.92, 4, 16, stripe * sector, sector),
-          palette[stripe % palette.length], [0, 0, 0], [0.94, 1.23, 0.94]);
-      }
-      const cord = new THREE.CylinderGeometry(0.015, 0.015, 0.44, 5);
-      for (const dx of [-0.155, 0.155]) for (const dz of [-0.155, 0.155]) {
-        piece(balloon, cord, rope, [dx, -1.13, dz]);
-      }
-      box(balloon, wicker, [0.40, 0.28, 0.39], [0, -1.37, 0], 0.045);
-      return { balloon, x, y, z, phase: index * 1.9 };
+  return fleet.map(([x,y,z,size,pattern,colors], i) => {
+    const balloon = pose(new THREE.Group(), scene, x, y, z, i*.66, size);
+    balloon.name = 'Balloon ' + pattern;
+    const map = balloonSilk(pattern, colors);
+    const silk = new THREE.MeshStandardMaterial({
+      map, emissiveMap:map, emissive:0xffffff, emissiveIntensity:.22, roughness:.96, fog:false,
     });
+    piece(balloon, canopy, silk, [0,0,0]);
+    balloon.add(new THREE.LineSegments(ropes, ropeMat));
+    piece(balloon, basket, wicker, [0,-1.58,0]);
+    piece(balloon, lip, binding, [0,-1.46,0]);
+    return {balloon, x, y, z, phase:i*1.9};
+  });
 }
 
 function addLadybug(parent, x, z, turn, size) {
@@ -486,7 +578,6 @@ export function createGardenAtmosphere(scene, gardenWalk, lighting) {
   const wheel = addWheel(props);
   const riverTime = addStream(props, lighting);
   lighting?.shadeTree(props);
-  if (lighting) for (const { balloon } of balloons) lighting.shadeTree(balloon);
 
   return function updateAtmosphere(now, brightness = 0) {
     skyBrightness.value = brightness;

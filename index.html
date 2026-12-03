@@ -1,48 +1,94 @@
 <!doctype html>
-<html lang="zh-Hans">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>小刺猬的魔法绘本屋</title>
-<link rel="stylesheet" href="./room.css"><link rel="icon" href="data:,">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-</head>
-<body>
-<header class="roomHeader">
-  <div class="brand">
-    <svg class="bookEmblem" viewBox="0 0 70 58" fill="none" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="pageLight" x1="0" y1="0" x2=".7" y2="1">
-          <stop stop-color="#fff9dd"/><stop offset="1" stop-color="#efc785"/>
-        </linearGradient>
-      </defs>
-      <g stroke-linecap="round" stroke-linejoin="round" transform="rotate(-7 33 33)">
-        <path d="M4 24q13-4 28 4 13-9 28-6l2 24q-15-1-28 7-15-7-29-5Z" fill="#5d344b" stroke="#311f37" stroke-width="2.8"/>
-        <path d="M3 22q14-3 29 4 14-9 28-6l2 23q-14-1-29 7-17-7-29-5Z" fill="#9bc9b8" stroke="#46344a" stroke-width="1.9"/>
-        <path d="M7 22q13-3 25 5 10-8 24-8l3 22q-13 0-26 7-14-7-26-6Z" fill="#e5ab75" stroke="#8d6658"/>
-        <path d="M8 17q12-1 24 9 11-10 23-12l2 23q-13 2-24 10-13-9-25-9Z" fill="url(#pageLight)" stroke="#8c6458" stroke-width="1.4"/>
-        <path d="m32 26 1 20m-20-22q7 0 13 5m-12 0q7 1 12 5m13-8q5-4 12-6" stroke="#bb8f69" stroke-width="1.25"/>
-        <path d="m44 22 4-2 2 15-3-1-2 3Z" fill="#d97c71"/>
-      </g>
-      <g class="bookSpark">
-        <path d="m41 2 2.3 5.8 5.9 2-5.9 2.2-2.3 6-2-6-6-2.2 6-2Z" fill="#ffdb8d"/>
-        <path d="m59 5 .9 2.6 2.8.9-2.8.9-.9 2.7-.9-2.7-2.6-.9 2.6-.9Z" fill="#ffbba8"/>
-        <circle cx="29" cy="9" r="1.4" fill="#ffe3a4"/>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>魔法绘本屋</title><link rel="stylesheet" href="./room.css?v=treasure-cabinet-1"><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head>
+<body data-room="shelf">
+<svg class="defs" aria-hidden="true"><defs>
+  <symbol id="inkHog" viewBox="0 0 98 62">
+    <g fill="var(--paper)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25">
+      <path d="m12 45-4-7 5-2-4-5 6-2-4-6 7 1-1-7 7 2 1-8 7 4 3-7 6 5 5-8 4 6 7-3 3 6 6-2 2 7q9 0 13 9 3 6 10 7 4 1 2 4-6 8-22 11-19 4-44 1Z"/>
+      <path d="m27 52-1 4q3 3 8-1m24-3-1 4q4 2 8-2m-22-6q5-9 14-17 5-5 11-6" fill="none"/>
+      <path d="M51 30q-2-7 2-8 4-1 6 4m-37 9 3-4m6-8 3-3m-1 16 3-5m6-9 4-4m-2 13 4-4" fill="none" stroke-width="1.65"/>
+      <path d="M72 34q1.5-2 3 0" fill="none"/><ellipse cx="90" cy="38" rx="3" ry="2" fill="currentColor"/><path d="m70 40 3 1" stroke="#af4349" stroke-width="2.9"/>
+    </g>
+  </symbol>
+  <symbol id="inkSnail" viewBox="0 0 110 53"><g fill="var(--paper)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 42q13-1 16-8c3-11 23-11 35-5q8 5 13 0 6-8 13-4 4 3 1 7-9 13-29 13-36 1-49-3Z"/>
+    <path d="M27 35C17 22 31 8 42 9c15-1 25 11 22 23q-5 11-23 7-14-4-9-15 4-10 15-7 10 3 7 11-4 7-12 4-4-3-1-7 3-3 6 0" fill="none"/>
+    <path d="m81 25 1-10m6 10 6-9"/><circle cx="82" cy="14" r="1.5"/><circle cx="95" cy="15" r="1.5"/></g></symbol>
+  <symbol id="fruitCart" viewBox="0 0 132 82"><g stroke="currentColor" stroke-width="2" fill="var(--paper)" stroke-linejoin="round" stroke-linecap="round">
+    <path d="m8 56 14-2 10 14 41 1m-45-14 5 9 42-1 10-14q-27 6-57 6Z"/><circle cx="38" cy="72" r="5"/><circle cx="68" cy="72" r="5"/>
+    <g fill="#c33f49" stroke="#86333b"><path d="M35 54q-6-13 5-14 8 0 9 10l-1 4Zm16-1q-4-8 2-13 10-4 13 10Z"/></g>
+    <path d="m39 39 2-4m15 6 4-5" fill="none"/></g></symbol>
+</defs></svg>
+<header><span class="imprint"><svg viewBox="0 0 35 30" aria-hidden="true"><g stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 9q8-2 14 4 6-6 15-6l-1 17q-7-1-14 3-7-4-14-3Z"/><path d="m17 13 0 13M7 13q4 0 6 3m9-3 6-2"/></g><path d="m19 0 1.2 3.2 3.2.9-3.2 1.4L19 9l-1.1-3.5-3.2-1.3 3.2-1Z" fill="#af3042"/></svg><span id="brand">落叶堡</span></span>
+  <div class="tools"><button id="home" type="button" hidden>回书架</button><label><span class="sr" id="langLabel">语言</span><select id="lang"><option value="zh-Hans">简体中文</option><option value="zh-Hant">繁體中文</option><option value="en">English</option></select></label></div>
+</header>
+<main><div class="heading">
+  <div class="copy"><h1 id="title">魔法绘本屋</h1><p id="line" aria-live="polite">挑一样宝物，翻开它的故事。</p></div>
+  <svg class="letterBird" viewBox="0 0 220 100" aria-hidden="true"><g stroke="#343431" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 73q22-18 52-10c20 5 16 20 1 16-13-4-5-27 17-28q18-1 34 5 19 5 36-10" stroke-width="1.4" stroke-dasharray="3 6"/>
+    <g transform="rotate(-12 164 37)" stroke-width="2"><path d="m139 30 45-6 4 26-45 6Z" fill="#fffdf4"/><path d="m140 31 25 13 19-19m-41 30 13-16m30 11-16-13"/></g>
+    <path d="m183 7 3-5m4 11 6-4" stroke="#b42c41" stroke-width="2.4"/>
+  </g></svg>
+</div>
+<section id="stage" aria-label="绘本屋">
+  <div class="room-sketch" aria-hidden="true">
+    <svg class="skirting" viewBox="0 0 1200 32" preserveAspectRatio="none">
+      <path d="M-3 25 84 20Q338 18 543 13m14 0q275-2 451-3l90-1q51 4 106 11M-3 30l88-5q206-1 341-5m35-1 295-3m34 0 305-2 110 11"/>
+    </svg>
+    <svg class="little-bookcase" viewBox="0 0 230 200">
+      <!-- A reading lamp and a bookmark left on the low bookcase. -->
+      <g class="furniture-outline">
+        <path fill="#fbf0dc" d="M54 13q9-2 19-1l14 26q-25 4-47 1Z"/>
+        <path d="m51 35 7-18m16 18-6-19m-6 25-1 19m-5 3q6-5 13-1l5 3-24 1Z"/>
+        <path class="pencil-detail" d="m75 41-1 9m-1-1 1 2"/>
+        <path fill="var(--paper)" d="m16 71 174-2 19 7-176 4Z"/>
+        <path d="m16 71 1 96 17 14-1-101m1 101 172-4 3-101M39 85l159-4-2 84-156 4Z"/>
+        <path d="m40 125 157-3-6-4-149 3m-22 49-1 13 7 4 2-12m15 7-1 9 8-1 1-9m140-4-1 10 8-1 2-9"/>
+        <path fill="#ecf0e7" d="m46 89 11-1 3 31-13 1Z"/>
+        <path d="m60 89 9-1 2 31-10 1Zm13-1 10 1-1 29-9 1Zm15 4 7-3 13 27-8 4Z"/>
+        <path d="m143 115 38-2 1 5-40 1Zm5-8 30-2 1 7-31 2Z"/>
+        <path fill="#f7e6dd" d="m117 61 46-3 1 8-45 3Z"/>
+        <path d="m122 56 33-3 2 5-34 4Zm28 4 1 10 3-3 3 2-2-10"/>
+        <path d="m53 158 40-1 2 7-42 1Zm6-8 33-2 1 8-34 1Zm66-16 10-1 1 28-11 1Zm14 1 8-1 2 28-9 1Zm12 2 10-3 6 25-9 3Z"/>
+        <path class="pencil-detail" d="m49 95 7-1m-6 3 6-1m10-2 3-.3m62 46 5-.5m-3 16 4-.5M65 153l16-.7m72-43 15-1M24 92l1 49m14 34 52-1"/>
       </g>
     </svg>
-    <strong class="brandTitle"><span id="brand" class="roomSrOnly">魔法绘本屋</span><span id="brandLetters" aria-hidden="true">魔法绘本屋</span></strong>
+    <svg class="garden-window" viewBox="0 0 210 164">
+      <!-- A glimpse of the garden and a small pot of leaves on the sill. -->
+      <g class="furniture-outline">
+        <path fill="var(--paper)" d="m28 137-1-61c-1-32 18-55 51-57 36-3 65 20 65 57l-1 59Z"/>
+        <path fill="#f3f5f1" d="m35 130-1-53c-1-27 17-48 45-50 32-2 57 18 57 49l-1 54Z"/>
+        <g class="pencil-detail">
+          <path d="M38 104q24-19 47-10t47 3m-36 16q21-13 36-11"/>
+          <path d="m49 100 6-9-3 1 5-9 5 8-3-1 6 8m-8 0v5"/>
+        </g>
+        <path d="m80 29 1 100m5-101 1 101M36 78l98-2m-98 7 98-2"/>
+        <path fill="#fff9ea" d="M21 137q86-1 165-3l6 4-2 5-166 3-7-5Z"/>
+        <path class="pencil-detail" d="m25 140 83-2m-61-93q8-10 18-12"/>
+        <path fill="#eedeba" stroke="#ab9877" d="m110 43 1.8 4.7 5 .8-4 3 .9 5-4-2.7-4.3 2.3 1.2-4.8-3.6-3.3 5-.5Z"/>
+        <path d="m170 126 1-19q1-8 6-16m-6 24q-4-8-11-13"/>
+        <path fill="#e7edde" d="M162 105q-8-1-9-10 8 0 11 9Zm11-3q-3-10 5-16 2 9-4 15Zm-2 9q5-9 13-7-3 7-12 8Z"/>
+        <path fill="#f5e7db" d="m159 125 23-1-4 15-15 1Z"/>
+        <path d="m157 123 27-1-1 4-25 1Z"/>
+        <path class="pencil-detail" d="m157 141 33-1"/>
+      </g>
+    </svg>
   </div>
-  <div class="tools">
-    <button type="button" id="home" hidden>
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m9 4-6 6 6 6M4 10h13"/></svg>
-      <span id="homeLabel">回书架</span>
-    </button>
-    <label class="languagePick">
-      <span id="langLabel" class="roomSrOnly">语言</span>
-      <svg class="worldMark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.3" ry="9"/><path d="M3 12h18"/></svg>
-      <select id="lang"><option value="zh-Hans">简体中文</option><option value="zh-Hant">繁體中文</option><option value="en">English</option></select>
-    </label>
+  <canvas id="view" aria-label="绘本屋的立体物品"></canvas>
+  <div id="shelf" hidden>
+    <div class="marginNote" data-note="courage"><svg viewBox="0 0 120 94" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m83 79 20-64m-8 68 18-63m-26 47 12 4m-8-18 12 5m-8-18 11 4m-7-19 10 4"/></g><use href="#inkHog" x="0" y="40" width="80" height="50"/><path d="m73 49 5-7m2 11 7-3" fill="none" stroke="#bb7545" stroke-width="2.6" stroke-linecap="round"/></svg></div>
+    <div class="marginNote" data-note="patience"><svg viewBox="0 0 110 58" aria-hidden="true"><use href="#inkSnail" x="0" y="8" width="96" height="48"/><path d="M79 13q-1-6 4-7 1 6-4 7m5 2q2-7 9-5-1 5-9 5Z" fill="#729356"/></svg></div>
+    <div class="marginNote" data-note="sharing"><svg viewBox="0 0 132 82" aria-hidden="true"><use href="#fruitCart" width="132" height="82"/><g class="rollingBerry"><path d="M93 59q-3-8 5-10 8 0 9 8 0 7-8 7-5 0-6-5Z" fill="#c13948" stroke="#78303b" stroke-width="1.5"/><path d="m99 50-2-5m2 5 5-4" stroke="#63805b" stroke-width="1.5"/></g><path d="m113 57 7-1m-6 5 4 1" stroke="#92534e" stroke-linecap="round"/></svg></div>
+    <button type="button" data-story="courage"></button><button type="button" data-story="patience"></button><button type="button" data-story="sharing"></button>
+  </div><div id="loading" role="status">正在打开绘本屋…</div>
+</section>
+<footer>
+  <div id="shelfSwitch" role="group" hidden>
+    <button type="button" data-page="stories" aria-pressed="true">故事书架</button>
+    <button type="button" data-page="treasures" aria-pressed="false">宝物柜</button>
   </div>
-</header>
-<main id="stage"><canvas id="view" aria-label="可以用鼠标拖动观察的立体魔法绘本屋"></canvas><button id="angle" class="angle" hidden>转一转</button><div id="loading" role="status">正在打开绘本屋…</div></main>
-<footer><div class="copy"><h1 id="title">小刺猬的书架</h1><p id="line" aria-live="polite">挑一样宝物，翻开它的故事。</p></div><div id="shelf" class="actions" hidden><button data-story="courage"></button><button data-story="patience"></button><button data-story="sharing"></button></div><div id="actions" class="actions" hidden><button id="play" class="primary"></button></div></footer>
-<script type="module" src="./bookroom.js?v=full-game-1"></script></body></html>
+  <div id="actions" hidden><button id="play" class="primary" type="button"></button></div>
+  <button id="angle" hidden type="button">转一转</button>
+</footer></main>
+<script type="module" src="./bookroom.js?v=castle-frame"></script></body></html>
